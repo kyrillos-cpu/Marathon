@@ -1129,10 +1129,11 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   function renderBk(){
     updBkBadge();
     var list=bk||[], q=($('#bk_q').value||'').trim();
-    var counts={'الكل':list.length}; BK_ST.forEach(function(s){ counts[s]=list.filter(function(b){ return b.status===s; }).length; });
+    var DONE=['تمت الخدمة','اتلغى'], isOpen=function(b){ return DONE.indexOf(b.status)===-1; };
+    var counts={'الكل':list.filter(isOpen).length}; BK_ST.forEach(function(s){ counts[s]=list.filter(function(b){ return b.status===s; }).length; });
     $('#bk_filter').innerHTML=['الكل'].concat(BK_ST).map(function(s){
       return '<button type="button" data-f="'+esc(s)+'" aria-pressed="'+(s===bkFilter)+'">'+esc(s)+' ('+fmt(counts[s]||0)+')</button>'; }).join('');
-    var shown=list.filter(function(b){ return (bkFilter==='الكل'||b.status===bkFilter) && (!q || (b.eparchy+' '+b.contact).indexOf(q)>-1); });
+    var shown=list.filter(function(b){ return (bkFilter==='الكل'?isOpen(b):b.status===bkFilter) && (!q || (b.eparchy+' '+b.contact).indexOf(q)>-1); });
     $('#bk_list').innerHTML = shown.length ? shown.map(function(b){
       var training=/تدريب/.test(b.type), carnival=/كرنفال/.test(b.type);
       var wa=waNum(b.whatsapp||b.phone);
