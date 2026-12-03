@@ -1244,7 +1244,10 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   var lastUser=null; try{ lastUser=JSON.parse(localStorage.getItem('mar_user')||'null'); }catch(e){}
   if(token && lastUser) setUser(lastUser); else setUser(null);
   if(token && !PREVIEW){
-    google.script.run.withSuccessHandler(setUser)
+    google.script.run.withSuccessHandler(function(u){
+        // السيرفر بيجدد مدة الدخول كل ما الموقع يتفتح
+        if(u && u.token){ token=u.token; try{ localStorage.setItem('mar_tok',token); }catch(e){} delete u.token; }
+        setUser(u); })
       .withFailureHandler(function(err){ if(isAuthErr(err)){ token=''; try{ localStorage.removeItem('mar_tok'); }catch(e){} setUser(null); } })
       .whoAmI(token);
   }
