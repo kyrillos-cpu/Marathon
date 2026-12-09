@@ -15,21 +15,22 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
 :root{
-  --bg:#ecdfcf; --surface:rgba(255,248,240,.78); --solid:#fffaf4; --ink:#1c1712; --muted:#6b5d4f; --line:#dcc9b3;
-  --accent:#f26a10; --accent-ink:#fff; --teal:#141414; --teal-soft:#f9e3cf; --red:#d71920; --ok:#2e7d4f; --warn:#b25a00;
-  --display:"Reem Kufi","Segoe UI",Tahoma,sans-serif; --body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+  --bg:#17120e; --surface:rgba(34,27,21,.80); --solid:#241c16; --ink:#f4ece3; --muted:#bba996; --line:#3d3229;
+  --accent:#f26a10; --accent-ink:#fff; --teal:#ffb37f; --teal-soft:rgba(242,106,16,.13); --red:#e0362c; --ok:#5ccf8a; --warn:#ffb35a;
+  --display:"Reem Kufi","Segoe UI",Tahoma,sans-serif; --body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{background:linear-gradient(180deg,#e9d8c4 0%,#efe4d6 45%,#e6d5c1 100%) fixed var(--bg)}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(bg-run.jpg) center 58%/min(118vw,760px) auto no-repeat;opacity:.2;mix-blend-mode:multiply}
+html{background:radial-gradient(120% 70% at 50% 0%,#2a1d13 0%,#17120e 55%,#100c09 100%) fixed var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(bg-run.jpg) center 58%/min(118vw,760px) auto no-repeat;opacity:.13;filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
 body{margin:0;background:transparent;color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7}
 .wrap{max-width:820px;margin:0 auto;padding:0 16px}
 h1,h2{font-family:var(--display);margin:0;line-height:1.3}
 /* الهيدر أبيض في الوضعين عشان اللوجو الكحلي يبان */
-header{background:#141414;color:#fff;padding:14px 0 12px;text-align:center;border-bottom:3px solid var(--accent)}
+header{background:#0e0b08;color:#fff;padding:14px 0 12px;text-align:center;border-bottom:3px solid var(--accent)}
 header h1{margin:0;line-height:0}
-.logo{display:block;width:100%;max-width:330px;height:auto;margin:0 auto;background:#f6ebdd;border-radius:14px;padding:8px 14px}
-header p{margin:8px 0 0;font-size:13.5px;font-weight:700;color:#ffb37f;letter-spacing:.2px}
+.logo{display:block;width:100%;max-width:330px;height:auto;margin:0 auto;background:#f6ebdd;border-radius:14px;padding:8px 14px;box-shadow:0 6px 24px rgba(242,106,16,.18)}
+header p{margin:10px 0 0;font-family:var(--display);font-size:20px;font-weight:700;color:var(--accent);letter-spacing:.2px}
+header p small{font-family:var(--body);font-size:12.5px;font-weight:600;color:#ffb37f;opacity:.9;margin-inline-start:4px}
 .tabs{display:flex;gap:6px;margin:18px 0}
 .tabs button{flex:1;font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:12px;border-radius:12px;cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -225,32 +226,36 @@ header{border-bottom:4px solid var(--accent)}
 /* ===== شكل Run to Obtain (زي Marathon Members) ===== */
 form,.panel-s,.kpi,.userbar,.miss,.member,.about>*,.found>*{-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
 input,select,textarea{background:var(--solid)}
-.tabs button{background:rgba(255,248,240,.72);border-color:var(--line);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:background .2s,color .2s,border-color .2s}
-.tabs button .ti{width:21px;height:21px;flex:none;color:#b8642a}
-.tabs button[aria-selected="true"] .ti{color:var(--accent)}
-.tabs button[aria-selected="true"]{background:#1c1712;color:#ffb37f;border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.tabs button{background:rgba(34,27,21,.78);border-color:var(--line);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:background .2s,color .2s,border-color .2s}
+.tabs button .ti{width:21px;height:21px;flex:none;color:#f0894a}
+.tabs button[aria-selected="true"] .ti{color:#fff}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
 .tabs button.tab-wa{flex-direction:row}
 .tabs button{position:relative}
 .tabs button .tab-badge{position:absolute;top:5px;inset-inline-end:6px;margin:0;min-width:20px;height:20px;font-size:11.5px;background:var(--red)}
-.tabs button .sn{position:absolute;top:5px;inset-inline-start:6px;margin:0;width:19px;height:19px;font-size:11px;background:#141414}
-.tabs button[aria-selected="true"] .sn{background:var(--accent);color:#fff}
+.tabs button .sn{position:absolute;top:5px;inset-inline-start:6px;margin:0;width:19px;height:19px;font-size:11px;background:#3d3229;color:#ffb37f}
+.tabs button[aria-selected="true"] .sn{background:#fff;color:var(--accent)}
 .kpi.hl span,.kpi.hl small{color:#fff}
-.seg input:checked+span{color:#fff}
+.seg input:checked+span{color:#1c1712}
 form h2,.panel-s h2,section h2{position:relative}
 form h2::after,section>h2::after,.panel-s>h2::after{content:"";display:block;width:46px;height:4px;border-radius:3px;background:var(--accent);margin-top:6px;transform:skewX(-20deg)}
-.kpi.hl{background:#141414;border-color:#141414}
-.kpi.hl b{color:var(--accent)}
+.kpi.hl{background:var(--accent);border-color:var(--accent)}
+.kpi.hl b{color:#fff}
 .btn{background:var(--accent)}
-.btn.ghost{background:rgba(255,248,240,.7)}
-form,.panel-s,.kpi,.userbar,.miss,.member{border-color:var(--line);box-shadow:0 1px 2px rgba(60,35,10,.06),0 6px 18px rgba(60,35,10,.06)}
-.note{background:rgba(242,106,16,.10);border:1px solid rgba(242,106,16,.18)}
-.tabs button.tab-wa{background:rgba(232,246,236,.8)}
+.btn.ghost{background:rgba(255,255,255,.04);color:var(--ink)}
+form,.panel-s,.kpi,.userbar,.miss,.member{border-color:var(--line);box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.22)}
+.note{background:rgba(242,106,16,.12);border:1px solid rgba(242,106,16,.25)}
+.tabs button.tab-wa{color:#5fe39a;border-color:rgba(37,211,102,.35)}
+.mat-stage button[aria-pressed="true"],.bk-filter button[aria-pressed="true"]{color:#1c1712}
+input::placeholder,textarea::placeholder{color:#8b7b6b}
+header h1{line-height:0}
+.tabs button.tab-wa{background:rgba(37,211,102,.10)}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <h1><img class="logo" alt="ماراثون" width="720" height="237" src="logo.png"></h1>
-  <p>خدمة التوعية ضد الإدمانات للأطفال والمراهقين</p>
+  <p class="verse">«اركضوا لكي تنالوا» <small>(١ كو ٩: ٢٤)</small></p>
 </div></header>
 
 <main class="wrap">
@@ -290,7 +295,6 @@ form,.panel-s,.kpi,.userbar,.miss,.member{border-color:var(--line);box-shadow:0 
   <!-- ABOUT -->
   <section id="about" data-panel="about" class="about">
     <div class="hero">
-      <p class="verse">«اركضوا لكي تنالوا» <span>(١ كو ٩: ٢٤)</span></p>
       <h2>خدمة «ماراثون»</h2>
       <p>توعية الأطفال والمراهقين ضد الإدمانات بأنواعها، من خلال كرنفالات تفاعلية داخل كنائس الإيبارشيات في مصر وبلاد الكرازة.</p>
     </div>
