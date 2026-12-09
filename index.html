@@ -267,6 +267,12 @@ form .row .btn[type=submit],.btn.accent{background:var(--accent)}
 header p.verse{margin:3px 0 0;font-family:var(--body);font-size:12px!important;font-weight:700;color:#ffb37f;letter-spacing:.2px}
 header p.verse small{font-size:11px;opacity:.85}
 header h1.t1{font-size:24px;font-weight:400}
+.tabs button .ic{position:relative;display:flex;align-items:center;justify-content:center;width:46px;height:28px;border-radius:99px;transition:background .2s,color .2s;line-height:1;flex:none}
+.tabs button .ic svg{display:block}
+.tabs button[aria-selected="true"] .ic{background:rgba(242,106,16,.16);color:var(--accent)}
+.tabs button .ic .sn{position:absolute;top:-6px;inset-inline-start:-12px;inset-inline-end:auto;margin:0;width:17px;height:17px;font-size:10px;border:2px solid #fff;box-sizing:content-box}
+.tabs button .ic .tab-badge{position:absolute;top:-6px;inset-inline-end:-12px;inset-inline-start:auto;margin:0;min-width:18px;height:18px;padding:0 5px;font-size:10.5px;border:2px solid #fff}
+.tabs button{padding-top:9px}
 </style>
 </head>
 <body>
@@ -849,7 +855,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
       files:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
       team:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
       book:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M12 14v4"/><path d="M10 16h4"/>',
-      report:'<path d="M5.8 11.3 2 22l10.7-3.79"/><path d="M4 3h.01"/><path d="M22 8h.01"/><path d="M15 2h.01"/><path d="M22 20h.01"/><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/><path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17"/><path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7"/><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"/>',
+      report:'<circle cx="12" cy="12" r="2"/><path d="M12 2v4"/><path d="m6.8 15-3.5 2"/><path d="m20.7 7-3.5 2"/><path d="M6.8 9 3.3 7"/><path d="m20.7 17-3.5-2"/><path d="m9 22 3-8 3 8"/><path d="M8 22h8"/><path d="M18 18.7a9 9 0 1 0-12 0"/>',
       mine:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
       mission:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
       stats:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
@@ -857,7 +863,9 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
       coord:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>'};
     document.querySelectorAll('.tabs button[data-tab]').forEach(function(b){
       var k=b.dataset.tab; if(!I[k]) return;
-      b.insertAdjacentHTML('afterbegin','<svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[k]+'</svg>');
+      var sn=b.querySelector('.sn'), bd=b.querySelector('.tab-badge');
+      b.insertAdjacentHTML('afterbegin','<span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[k]+'</svg></span>');
+      var ic=b.querySelector('.ic'); if(sn) ic.appendChild(sn); if(bd) ic.appendChild(bd);
     });
   })();
 (function(){
