@@ -21,10 +21,12 @@
 @font-face{font-family:'Cairo';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/cairo-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Lalezar';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lalezar-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 @font-face{font-family:'Lalezar';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lalezar-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+.block-about>p,.block-about>.facts,.hero>p:not(.verse){background:var(--teal-soft);border-radius:12px;padding:14px 16px;margin:8px 0 0;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.block-about>.facts{padding-inline-start:34px}
 </style>
 <style>
 :root{
-  --bg:#6e5a49; --surface:rgba(126,104,86,.92); --solid:#957c67; --ink:#f4ece3; --muted:#e6d8ca; --line:#a48b74;
+  --bg:#6e5a49; --surface:rgba(126,104,86,.92); --solid:#6f5a4a; --ink:#f4ece3; --muted:#e6d8ca; --line:#a48b74;
   --accent:#f26a10; --accent-ink:#fff; --teal:#ffb37f; --teal-soft:rgba(242,106,16,.13); --red:#e0362c; --ok:#5ccf8a; --warn:#ffb35a;
   --display:"Lalezar","Segoe UI",Tahoma,sans-serif; --body:"Cairo","Segoe UI",Tahoma,sans-serif; color-scheme:dark;
 }
@@ -256,7 +258,7 @@ form,.panel-s,.kpi,.userbar,.miss,.member{border-color:var(--line);box-shadow:0 
 .note{background:rgba(242,106,16,.12);border:1px solid rgba(242,106,16,.25)}
 .tabs button.tab-wa{color:#5fe39a;border-color:rgba(37,211,102,.35)}
 .mat-stage button[aria-pressed="true"],.bk-filter button[aria-pressed="true"]{color:#1c1712}
-input::placeholder,textarea::placeholder{color:#8b7b6b}
+input::placeholder,textarea::placeholder{color:#cdbcab}
 header h1{line-height:0}
 .tabs button.tab-wa{background:rgba(126,104,86,.92)}
 
@@ -364,7 +366,6 @@ h1,h2,h3,.legend,header p,.kpi b,[style*="var(--display)"]{font-weight:400!impor
   <!-- STEPS: خطوات تأسيس الخدمة -->
   <section id="steps" data-panel="steps" class="found" hidden>
     <div class="hero">
-      <p class="verse">«اركضوا لكي تنالوا» <span>(١ كو ٩: ٢٤)</span></p>
       <h2>خطوات تأسيس خدمة «ماراثون»</h2>
       <p>إزاي الخدمة بتبدأ في الإيبارشية: من تكوين اللجنة المحلية والتدريب، لحد الكرنفالات وما بعدها.</p>
     </div>
