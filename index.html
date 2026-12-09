@@ -315,6 +315,11 @@ header h1.t1{font-size:24px;font-weight:400}
 .tabs button .ic .sn{width:15px!important;height:15px!important;font-size:9.5px!important;top:-6px!important;inset-inline-start:-7px!important}
 .tabs button .ic .tab-badge{min-width:16px!important;height:16px!important;font-size:9.5px!important;top:-6px!important;inset-inline-end:-8px!important}
 .tabs button.tab-wa{padding:8px!important;font-size:13px!important}
+
+/* نفس إطار التابات على كل المربعات في الأبلكيشن */
+:root{--line:#c4b5a3}
+form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.contact-card,.miss,.chg,.age,.found .fact,.block-about>p,.block-about>.facts,.hero>p,.note,.minekpi span,.mat-stage button,.mat-topics button,.bk-filter button,.mat-item,.member,.choice,.seg span,.clist li{border:1.5px solid #c4b5a3!important}
+.clist li{border-width:0 0 1px!important}
 </style>
 </head>
 <body>
@@ -891,7 +896,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-09w';
+  var APP_V='2026-12-09x';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
