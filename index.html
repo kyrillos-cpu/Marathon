@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="ماراثون">
 <style>
 :root{
-  --bg:#f6f4f1; --surface:rgba(255,255,255,.66); --card:rgba(255,255,255,.66); --solid:#fff; --ink:#141414; --muted:#5f5f5f; --line:#e7e3de;
+  --bg:#f6f4f1; --surface:rgba(255,255,255,.66); --card:rgba(242,238,233,.86); --solid:#fff; --ink:#141414; --muted:#5f5f5f; --line:#e7e3de;
   --accent:#f26a10; --accent2:#fff4ec; --accent-ink:#fff; --teal:#141414; --teal-soft:#fff4ec; --red:#d71920; --ok:#16a34a; --warn:#d97706;
   --r:14px; --sh:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05);
   --display:'Bebas Neue',Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -230,7 +230,7 @@ header{border-bottom:4px solid var(--accent)}
 
 /* ===== نفس ثيم Marathon Members بالظبط ===== */
 @font-face{font-family:'Bebas Neue';src:url(fonts/bebas-neue.woff2) format('woff2');font-weight:400;font-display:swap}
-input,select,textarea{background:#f1ede8;border:1px solid #ddd6ce;border-radius:11px;padding:10px 12px;color:var(--ink)}
+input,select,textarea{background:#e8e2da;border:1px solid #d5cbbf;border-radius:11px;padding:10px 12px;color:var(--ink)}
 input:focus,select:focus,textarea:focus{background:#fff;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent2);outline:none}
 label{font-size:12.5px;font-weight:600;color:var(--muted)}
 form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.contact-card,.miss,.chg,.age,.found .fact{background:var(--card);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);border:0;border-radius:var(--r);box-shadow:var(--sh)}
@@ -240,7 +240,7 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
 .minekpi span{background:#eef0f4}
 .kpis.mk .kpi,.miss{background:rgba(255,255,255,.5)}
 /* التابات زي شريط Members: شفاف، والمختار برتقالي وأيقونته في كبسولة */
-.tabs{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border-radius:var(--r);box-shadow:var(--sh);padding:4px;gap:2px}
+.tabs{background:var(--card);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border-radius:var(--r);box-shadow:var(--sh);padding:4px;gap:2px}
 .tabs button{position:relative;background:none;border:0;border-radius:11px;color:var(--muted);font-weight:700;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;transition:color .2s}
 .tabs button .ti{display:block;width:46px;height:28px;padding:3px 12px;border-radius:99px;transition:background .2s,color .2s}
 .tabs button[aria-selected="true"]{background:none;color:var(--accent);box-shadow:none}
@@ -273,6 +273,11 @@ header h1.t1{font-size:24px;font-weight:400}
 .tabs button .ic .sn{position:absolute;top:-6px;inset-inline-start:-12px;inset-inline-end:auto;margin:0;width:17px;height:17px;font-size:10px;border:2px solid #fff;box-sizing:content-box}
 .tabs button .ic .tab-badge{position:absolute;top:-6px;inset-inline-end:-12px;inset-inline-start:auto;margin:0;min-width:18px;height:18px;padding:0 5px;font-size:10.5px;border:2px solid #fff}
 .tabs button{padding-top:9px}
+.tabs button[data-tab="about"]{--c:#2563eb}.tabs button[data-tab="steps"]{--c:#0d9488}.tabs button[data-tab="files"]{--c:#d97706}.tabs button[data-tab="team"]{--c:#7c3aed}.tabs button[data-tab="book"]{--c:#f26a10}.tabs button[data-tab="report"]{--c:#db2777}.tabs button[data-tab="mine"]{--c:#16a34a}.tabs button[data-tab="mission"]{--c:#dc2626}.tabs button[data-tab="stats"]{--c:#0284c7}.tabs button[data-tab="confirm"]{--c:#059669}.tabs button[data-tab="coord"]{--c:#4f46e5}
+.tabs button .ic{color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 14%,transparent)}
+.tabs button[aria-selected="true"]{color:var(--c,var(--accent))}
+.tabs button[aria-selected="true"] .ic{background:var(--c,var(--accent));color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--c,var(--accent)) 40%,transparent)}
+.tabs button{color:#3a3a3a}
 </style>
 </head>
 <body>
