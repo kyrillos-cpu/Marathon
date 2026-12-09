@@ -278,6 +278,19 @@ header h1.t1{font-size:24px;font-weight:400}
 .tabs button[aria-selected="true"]{color:var(--c,var(--accent))}
 .tabs button[aria-selected="true"] .ic{background:var(--c,var(--accent));color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--c,var(--accent)) 40%,transparent)}
 .tabs button{color:#3a3a3a}
+
+/* تابات منفصلة بحدود + أيقونة جوه مربع ملون متدرّج */
+.tabs{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;gap:10px!important}
+.tabs button{background:var(--card);border:1.5px solid #e2dbd2!important;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05),0 3px 10px rgba(15,23,42,.05);padding:12px 6px 10px!important;gap:7px!important;min-height:96px;flex:1 1 calc(33.333% - 10px)!important;justify-content:flex-start!important;transition:transform .15s,border-color .2s,background .2s,box-shadow .2s}
+.tabs button:active{transform:scale(.97)}
+.tabs button .ic{width:44px!important;height:44px!important;border-radius:13px!important;color:#fff!important;background:linear-gradient(140deg,color-mix(in srgb,var(--c,var(--accent)) 78%,#fff),var(--c,var(--accent)))!important;box-shadow:0 4px 12px color-mix(in srgb,var(--c,var(--accent)) 35%,transparent)!important}
+.tabs button .ic svg{width:23px;height:23px;stroke-width:2.1}
+.tabs button[aria-selected="true"]{border-color:var(--c,var(--accent))!important;background:color-mix(in srgb,var(--c,var(--accent)) 9%,#fff)!important;color:var(--c,var(--accent))!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--accent)) 16%,transparent),0 4px 14px rgba(15,23,42,.08)!important}
+.tabs button[aria-selected="true"] .ic{box-shadow:0 6px 16px color-mix(in srgb,var(--c,var(--accent)) 50%,transparent)!important}
+.tabs button .ic .sn{top:-7px;inset-inline-start:-8px}
+.tabs button .ic .tab-badge{top:-7px;inset-inline-end:-9px}
+.tabs button.tab-wa{flex:1 1 100%!important;min-height:0;padding:11px!important;border-color:#bfe6cf!important;background:#eefaf3}
+@media (max-width:620px){.tabs button{font-size:12.5px}}
 </style>
 </head>
 <body>
