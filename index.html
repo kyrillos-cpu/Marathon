@@ -23,6 +23,9 @@
 @font-face{font-family:'Lalezar';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lalezar-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 .block-about>p,.block-about>.facts,.hero>p:not(.verse){background:var(--teal-soft);border-radius:12px;padding:14px 16px;margin:8px 0 0;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .block-about>.facts{padding-inline-start:34px}
+.age,.found .fact,.block-about>p,.block-about>.facts,.hero>p:not(.verse),.minekpi span{background:rgba(126,104,86,.92)!important;border:1px solid #a48b74}
+main .note{background:rgba(126,104,86,.92)}
+form .note,.panel-s .note,.miss .note,.bk .note{background:rgba(242,106,16,.16)}
 </style>
 <style>
 :root{
@@ -263,8 +266,8 @@ header h1{line-height:0}
 .tabs button.tab-wa{background:rgba(126,104,86,.92)}
 
 /* الخلفية بيضا والواجهة غامقة: الكلام اللي على الأبيض غامق، واللي جوه الكروت فاتح */
-main{--ink:#1c1712;--muted:#5f5246;--line:#e4d6c6;--teal:#c2540a;color:var(--ink)}
-.tabs button,form,.userbar,.kpi,.panel-s,.vm,.found details,.step,.minfo,.mat-stage button,.mat-topics button,.mat-part,.bk-filter button,.bk,.contact-card,.miss,.chg{--ink:#f4ece3;--muted:#e6d8ca;--line:#a48b74;--teal:#ffd6b3;color:var(--ink)}
+main{--ink:#1c1712;--muted:#5f5246;--line:#e4d6c6;--teal:#c2540a;--teal-soft:rgba(126,104,86,.92);color:var(--ink)}
+.tabs button,form,.userbar,.kpi,.panel-s,.vm,.found details,.step,.minfo,.mat-stage button,.mat-topics button,.mat-part,.bk-filter button,.bk,.contact-card,.miss,.chg,.age,.found .fact,.block-about>p,.block-about>.facts,.hero>p:not(.verse),.minekpi span,.note{--ink:#f4ece3;--muted:#e6d8ca;--line:#a48b74;--teal:#ffd6b3;--teal-soft:rgba(242,106,16,.16);color:var(--ink)}
 input,select,textarea{color:#f4ece3}
 main>.wrap>p,main section>p,.lead{font-weight:500}
 h1,h2,h3,.legend,header p,.kpi b,[style*="var(--display)"]{font-weight:400!important}
