@@ -289,7 +289,7 @@ header h1.t1{font-size:24px;font-weight:400}
 .tabs button[aria-selected="true"] .ic{box-shadow:0 6px 16px color-mix(in srgb,var(--c,var(--accent)) 50%,transparent)!important}
 .tabs button .ic .sn{top:-7px;inset-inline-start:-8px}
 .tabs button .ic .tab-badge{top:-7px;inset-inline-end:-9px}
-.tabs button.tab-wa{flex:1 1 100%!important;min-height:0;padding:11px!important;border-color:#bfe6cf!important;background:#eefaf3}
+.tabs button.tab-wa{flex:1 1 100%!important;justify-content:center!important;min-height:0;padding:11px!important;border-color:#bfe6cf!important;background:#eefaf3}
 @media (max-width:620px){.tabs button{font-size:12.5px}}
 
 /* ألوان صريحة (من غير color-mix) علشان تشتغل على كل الموبايلات */
@@ -882,7 +882,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-09t';
+  var APP_V='2026-12-09u';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
