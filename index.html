@@ -291,6 +291,21 @@ header h1.t1{font-size:24px;font-weight:400}
 .tabs button .ic .tab-badge{top:-7px;inset-inline-end:-9px}
 .tabs button.tab-wa{flex:1 1 100%!important;min-height:0;padding:11px!important;border-color:#bfe6cf!important;background:#eefaf3}
 @media (max-width:620px){.tabs button{font-size:12.5px}}
+
+/* ألوان صريحة (من غير color-mix) علشان تشتغل على كل الموبايلات */
+.tabs button[data-tab="about"] .ic{background:#2563eb!important;background:linear-gradient(140deg,#60a5fa,#2563eb)!important;box-shadow:0 4px 12px #2563eb55!important}.tabs button[data-tab="about"][aria-selected="true"]{border-color:#2563eb!important;background:#eff5ff!important;color:#2563eb!important;box-shadow:0 0 0 3px #2563eb26,0 4px 14px rgba(15,23,42,.08)!important}
+.tabs button[data-tab="steps"] .ic{background:#0d9488!important;background:linear-gradient(140deg,#2dd4bf,#0d9488)!important;box-shadow:0 4px 12px #0d948855!important}.tabs button[data-tab="steps"][aria-selected="true"]{border-color:#0d9488!important;background:#ecfbf8!important;color:#0d9488!important;box-shadow:0 0 0 3px #0d948826,0 4px 14px rgba(15,23,42,.08)!important}
+.tabs button[data-tab="files"] .ic{background:#d97706!important;background:linear-gradient(140deg,#fbbf24,#d97706)!important;box-shadow:0 4px 12px #d9770655!important}.tabs button[data-tab="files"][aria-selected="true"]{border-color:#d97706!important;background:#fff8eb!important;color:#d97706!important;box-shadow:0 0 0 3px #d9770626,0 4px 14px rgba(15,23,42,.08)!important}
+.tabs button[data-tab="team"] .ic{background:#7c3aed!important;background:linear-gradient(140deg,#a78bfa,#7c3aed)!important;box-shadow:0 4px 12px #7c3aed55!important}.tabs button[data-tab="team"][aria-selected="true"]{border-color:#7c3aed!important;background:#f5f0ff!important;color:#7c3aed!important;box-shadow:0 0 0 3px #7c3aed26,0 4px 14px rgba(15,23,42,.08)!important}
+.tabs button[data-tab="book"] .ic{background:#ea580c!important;background:linear-gradient(140deg,#fb923c,#ea580c)!important;box-shadow:0 4px 12px #ea580c55!important}.tabs button[data-tab="book"][aria-selected="true"]{border-color:#ea580c!important;background:#fff3ea!important;color:#ea580c!important;box-shadow:0 0 0 3px #ea580c26,0 4px 14px rgba(15,23,42,.08)!important}
+.tabs button[data-tab="report"] .ic{background:#db2777!important;background:linear-gradient(140deg,#f472b6,#db2777)!important;box-shadow:0 4px 12px #db277755!important}.tabs button[data-tab="report"][aria-selected="true"]{border-color:#db2777!important;background:#fdf0f6!important;color:#db2777!important;box-shadow:0 0 0 3px #db277726,0 4px 14px rgba(15,23,42,.08)!important}
+.tabs button[data-tab="mine"] .ic{background:#16a34a!important;background:linear-gradient(140deg,#4ade80,#16a34a)!important;box-shadow:0 4px 12px #16a34a55!important}.tabs button[data-tab="mine"][aria-selected="true"]{border-color:#16a34a!important;background:#eefbf2!important;color:#16a34a!important;box-shadow:0 0 0 3px #16a34a26,0 4px 14px rgba(15,23,42,.08)!important}
+.tabs button[data-tab="mission"] .ic{background:#dc2626!important;background:linear-gradient(140deg,#f87171,#dc2626)!important;box-shadow:0 4px 12px #dc262655!important}.tabs button[data-tab="mission"][aria-selected="true"]{border-color:#dc2626!important;background:#fef1f1!important;color:#dc2626!important;box-shadow:0 0 0 3px #dc262626,0 4px 14px rgba(15,23,42,.08)!important}
+.tabs button[data-tab="stats"] .ic{background:#0284c7!important;background:linear-gradient(140deg,#38bdf8,#0284c7)!important;box-shadow:0 4px 12px #0284c755!important}.tabs button[data-tab="stats"][aria-selected="true"]{border-color:#0284c7!important;background:#ecf7fd!important;color:#0284c7!important;box-shadow:0 0 0 3px #0284c726,0 4px 14px rgba(15,23,42,.08)!important}
+.tabs button[data-tab="confirm"] .ic{background:#059669!important;background:linear-gradient(140deg,#34d399,#059669)!important;box-shadow:0 4px 12px #05966955!important}.tabs button[data-tab="confirm"][aria-selected="true"]{border-color:#059669!important;background:#ecfaf4!important;color:#059669!important;box-shadow:0 0 0 3px #05966926,0 4px 14px rgba(15,23,42,.08)!important}
+.tabs button[data-tab="coord"] .ic{background:#4f46e5!important;background:linear-gradient(140deg,#818cf8,#4f46e5)!important;box-shadow:0 4px 12px #4f46e555!important}.tabs button[data-tab="coord"][aria-selected="true"]{border-color:#4f46e5!important;background:#f0f0ff!important;color:#4f46e5!important;box-shadow:0 0 0 3px #4f46e526,0 4px 14px rgba(15,23,42,.08)!important}
+.tabs button{background:#f3efea!important;border:1.5px solid #ddd3c7!important;margin:0}
+.tabs{display:flex!important;flex-wrap:wrap!important;gap:10px!important}
 </style>
 </head>
 <body>
@@ -865,6 +880,17 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 })();
 </script>
 <script>
+
+  // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
+  var APP_V='2026-12-09t';
+  function checkAppUpdate(){
+    fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+      var m=t.match(/var APP_V='([^']+)'/);
+      if(m && m[1]!==APP_V){ var u=new URL(location.href); u.searchParams.set('v',m[1]); location.replace(u.toString()); }
+    }).catch(function(){});
+  }
+  setTimeout(checkAppUpdate,1500);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checkAppUpdate(); });
 
   // أيقونات خطية للتابات (زي Marathon Members)
   (function(){
