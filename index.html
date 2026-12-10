@@ -320,6 +320,14 @@ header h1.t1{font-size:24px;font-weight:400}
 :root{--line:#c4b5a3}
 form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.contact-card,.miss,.chg,.age,.found .fact,.block-about>p,.block-about>.facts,.hero>p,.note,.minekpi span,.mat-stage button,.mat-topics button,.bk-filter button,.mat-item,.member,.choice,.seg span,.clist li{border:1.5px solid #c4b5a3!important}
 .clist li{border-width:0 0 1px!important}
+.branches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.branches .br{display:block;cursor:pointer;position:relative}
+.branches .br input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.branches .br span{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 6px;border:1.5px solid #c4b5a3;border-radius:13px;background:#e8e2da;color:var(--muted);transition:all .2s}
+.branches .br b{font-size:14px;color:var(--ink)}
+.branches .br input:checked+span{border-color:var(--accent);background:#fff4ec;color:var(--accent);box-shadow:0 0 0 3px rgba(242,106,16,.16)}
+.branches .br input:checked+span b{color:var(--accent)}
+.branches .br input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -337,7 +345,7 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
     <button role="tab" data-tab="team" aria-selected="false" data-auth hidden><span class="sn">١</span>الفريق المحلي</button>
     <button role="tab" data-tab="book" aria-selected="false" data-auth hidden><span class="sn">٢</span>طلب حجز</button>
     <button role="tab" data-tab="report" aria-selected="false" data-auth hidden><span class="sn">٣</span>كرنفالات خدام الإيبارشية</button>
-    <button role="tab" data-tab="mine" aria-selected="false" data-auth hidden>متابعة إيبارشيتي</button>
+    <button role="tab" data-tab="mine" aria-selected="false" class="adm" data-admin hidden>متابعة إيبارشيتي</button>
     <button role="tab" data-tab="mission" aria-selected="false" class="adm" data-admin hidden><span dir="ltr">Marathon Mission</span></button>
     <button role="tab" data-tab="stats" aria-selected="false" class="adm" data-admin hidden>الإحصائيات</button>
     <button role="tab" data-tab="confirm" aria-selected="false" class="adm" data-admin hidden>تأكيد الحجوزات<span class="tab-badge" id="bk_badge" title="حجوزات مبدئية مستنية تأكيد" hidden></span></button>
@@ -689,6 +697,13 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
     <form id="missForm" novalidate hidden>
       <div><h2>تسجيل <span dir="ltr">Marathon Mission</span></h2><p class="lead">للأدمن بس. سجّل كل ميشن بعد ما يخلص: تدريب للخدام المحليين، أو كرنفال قدّمه فريق ماراثون، أو الاتنين.</p></div>
 
+      <div class="legend"><span class="req">Branches – الفرع</span></div>
+      <div class="branches" role="radiogroup" aria-label="Branches">
+        <label class="br"><input type="radio" name="m_branch" value="San Mark"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18v-7"/><path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></svg><b dir="ltr">San Mark</b></span></label>
+        <label class="br"><input type="radio" name="m_branch" value="Rehab"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b dir="ltr">Rehab</b></span></label>
+        <label class="br"><input type="radio" name="m_branch" value="Downtown"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg><b dir="ltr">Downtown</b></span></label>
+      </div>
+
       <div class="legend">الميشن</div>
       <div class="grid">
         <label><span class="req">الإيبارشية</span><select id="m_eparchy" class="ep"><option value="">جاري تحميل الإيبارشيات...</option></select></label>
@@ -841,6 +856,9 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
         <div class="kpi"><span>كرنفالات ماراثون</span><b id="sm_car">—</b><small>كرنفال قدّمه الفريق</small></div>
         <div class="kpi"><span>مخدومين ماراثون</span><b id="sm_served">—</b><small>في كرنفالات الفريق</small></div>
       </div>
+      <h3 style="margin-top:16px">الميشنز حسب الفرع <span dir="ltr">(Branches)</span></h3>
+      <div class="tbl"><table><thead><tr><th>الفرع</th><th>ميشن</th><th>تدريب</th><th>كرنفال</th><th>خدام محليين اتدربوا</th><th>المخدومين</th></tr></thead>
+        <tbody id="sm_branches"><tr><td colspan="6" class="empty">—</td></tr></tbody></table></div>
     </div>
     <div class="panel-s">
       <h3>المخدومين حسب المرحلة</h3>
@@ -896,7 +914,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-09x';
+  var APP_V='2026-12-10a';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -933,7 +951,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   function say(el,t,ok){ el.textContent=t; el.className='msg '+(ok?'ok':'err'); }
 
   // ===== الدخول =====
-  var PUBLIC=['about','steps','contact'], ADMIN=['coord','confirm','stats','mission'];
+  var PUBLIC=['about','steps','contact'], ADMIN=['coord','confirm','stats','mission','mine'];
   var token='', user=null, pending='';
   try{ token=localStorage.getItem('mar_tok')||''; }catch(e){}
 
@@ -1010,6 +1028,9 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     $('#sm_all').textContent=fmt(m.missions); $('#sm_tr').textContent=fmt(m.trainings);
     $('#sm_trained').textContent=fmt(m.trained||0)+' خادم محلي اتدرب · '+fmt(m.trainers||0)+' من ماراثون';
     $('#sm_car').textContent=fmt(m.carnivals); $('#sm_served').textContent=fmt(m.served);
+    $('#sm_branches').innerHTML=(m.byBranch||[]).map(function(b){
+      return '<tr><td dir="ltr" style="text-align:right"><b>'+esc(b.branch)+'</b></td><td class="n">'+fmt(b.missions)+'</td><td class="n">'+fmt(b.trainings)+'</td><td class="n">'+fmt(b.carnivals)+'</td><td class="n">'+fmt(b.trained)+'</td><td class="n">'+fmt(b.served)+'</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="empty">حدّث كود Apps Script علشان تظهر الفروع.</td></tr>';
     $('#s_updated').textContent='آخر تحديث: '+s.updated;
     var max=Math.max.apply(null,s.stages.map(function(x){ return x.served; }).concat([1]));
     $('#s_stages').innerHTML=s.stages.map(function(x){
@@ -1157,6 +1178,8 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   $('#missForm').addEventListener('submit',function(e){
     e.preventDefault(); var m=$('#missMsg');
     var t=$('#m_training').checked, c=$('#m_carnival').checked, st=document.querySelector('input[name=m_stage]:checked');
+    var brn=document.querySelector('input[name=m_branch]:checked');
+    if(!brn) return say(m,'اختار الفرع الأول: San Mark أو Rehab أو Downtown.',false);
     if(!val('#m_eparchy')) return say(m,'اختار الإيبارشية.',false);
     if(!val('#m_from')) return say(m,'اكتب تاريخ الميشن.',false);
     if(val('#m_to') && val('#m_to')<val('#m_from')) return say(m,'«إلى تاريخ» لازم يكون بعد «من تاريخ».',false);
@@ -1166,12 +1189,13 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     if(c&&!st) return say(m,'اختار المرحلة العمرية للكرنفال.',false);
     if(c&&!val('#m_served')) return say(m,'اكتب عدد المخدومين في الكرنفال.',false);
     if(!val('#m_lead')) return say(m,'اكتب اسم منسق الميشن.',false);
-    var p={eparchy:val('#m_eparchy'),place:val('#m_place'),from:val('#m_from'),to:val('#m_to'),stay:$('#m_stay').value,
+    var p={branch:brn.value,eparchy:val('#m_eparchy'),place:val('#m_place'),from:val('#m_from'),to:val('#m_to'),stay:$('#m_stay').value,
       training:t,carnival:c,stage:st?st.value:'',served:val('#m_served'),
       lead:val('#m_lead'),mCount:val('#m_mcount'),trained:val('#m_trained'),mNames:val('#m_names'),notes:val('#m_notes'),by:val('#m_by')};
     send('submitMission',p,$('#missForm .btn[type=submit]'),m,function(type){
       var lead=p.lead, by=p.by; $('#missForm').reset(); $('#m_lead').value=lead; $('#m_by').value=by; syncM(); stats=null;
-      say(m,'اتسجل الميشن ('+type+') في '+p.eparchy+'. ربنا يبارك تعبكم.',true);
+      var keep=document.querySelector('input[name=m_branch][value="'+p.branch+'"]'); if(keep) keep.checked=true;
+      say(m,'اتسجل الميشن ('+type+') في '+p.eparchy+' تحت فرع '+p.branch+'. ربنا يبارك تعبكم.',true);
     });
   });
 
