@@ -328,7 +328,18 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
 .branches .br input:checked+span{border-color:var(--accent);background:#fff4ec;color:var(--accent);box-shadow:0 0 0 3px rgba(242,106,16,.16)}
 .branches .br input:checked+span b{color:var(--accent)}
 .branches .br input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
-.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.clist li.pend{background:#fff4ec;border-radius:10px;padding:8px 10px}
+.clist li.rej{opacity:.6}
+.clist li .row{display:flex;gap:6px;width:100%}
+.clist em.st{font-style:normal;font-size:11.5px;margin-inline-start:4px}
+.tabs button[data-tab="join"]{--c:#0891b2}
+.tabs button[data-tab="join"] .ic{background:#0891b2!important;background:linear-gradient(140deg,#22d3ee,#0891b2)!important;box-shadow:0 4px 12px #0891b255!important}.tabs button[data-tab="join"][aria-selected="true"]{border-color:#0891b2!important;background:#ecfafd!important;color:#0891b2!important;box-shadow:0 0 0 3px #0891b226,0 4px 14px rgba(15,23,42,.08)!important}
+.jsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;counter-reset:js}
+.jsteps li{counter-increment:js;position:relative;background:#fff4ec;border:1.5px solid #c4b5a3;border-radius:13px;padding:26px 8px 9px;text-align:center;display:flex;flex-direction:column;gap:3px}
+.jsteps li::before{content:counter(js,arabic-indic);position:absolute;top:-11px;inset-inline-start:50%;transform:translateX(50%);width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
+.jsteps b{font-size:13.5px}
+.jsteps small{font-size:11.5px;color:var(--muted);line-height:1.4}
+.hp{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);opacity:0;pointer-events:none;margin:0!important;padding:0!important}
 </style>
 <script>
 /* ==== OFFLINE SAFE SAVE (v1) ====
@@ -429,9 +440,10 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
   <div class="tabs" role="tablist">
     <button role="tab" data-tab="about" aria-selected="true">عن الخدمة</button>
     <button role="tab" data-tab="steps" aria-selected="false">خطوات التأسيس</button>
+    <button role="tab" data-tab="join" aria-selected="false" data-guest>سجّل نفسك كمنسق</button>
     <button role="tab" data-tab="files" aria-selected="false" data-auth hidden>ملفات تنفيذ الكرنفال</button>
     <button role="tab" data-tab="team" aria-selected="false" data-auth hidden><span class="sn">١</span>الفريق المحلي</button>
-    <button role="tab" data-tab="book" aria-selected="false"><span class="sn">٢</span>طلب حجز</button>
+    <button role="tab" data-tab="book" aria-selected="false" data-auth hidden><span class="sn">٢</span>طلب حجز</button>
     <button role="tab" data-tab="report" aria-selected="false" data-auth hidden><span class="sn">٣</span>كرنفالات خدام الإيبارشية</button>
     <button role="tab" data-tab="mine" aria-selected="false" class="adm" data-admin hidden>متابعة إيبارشيتي</button>
     <button role="tab" data-tab="mission" aria-selected="false" class="adm" data-admin hidden><span dir="ltr">Marathon Mission</span></button>
@@ -447,7 +459,7 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
 
   <!-- LOGIN: بيظهر تحت التابات على طول لحد ما الشخص يعمل دخول -->
   <form id="loginForm" class="loginbox" novalidate>
-    <div><h2>سجّل دخولك لإضافة كرنفال أو فريق</h2>
+    <div><h2>سجّل دخولك لحجز أو إضافة كرنفال</h2>
       <p class="lead">لمنسقين الإيبارشيات وأدمن ماراثون: ادخل بالإيميل اللي اتسجلت بيه، وكلمة السر هي رقم موبايلك.</p></div>
     <div class="grid">
       <label><span class="req">الإيميل</span><input id="l_email" type="email" autocomplete="username" placeholder="name@gmail.com"></label>
@@ -666,6 +678,29 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
   </section>
 
   <!-- BOOKING -->
+  <form id="joinForm" data-panel="join" novalidate hidden>
+    <div><h2>سجّل نفسك كمنسق للإيبارشية</h2>
+      <p class="lead">المنسق هو حلقة الوصل مع فريق ماراثون: بيحدد المواعيد، ويسجّل الخدام المحليين، ويتابع الكرنفالات.</p></div>
+    <ol class="jsteps">
+      <li><b>املا بياناتك</b><small>دقيقة واحدة</small></li>
+      <li><b>تأكيد الأدمن</b><small>هيوصلك إيميل</small></li>
+      <li><b>ابدأ الخدمة</b><small>احجز، وضيف الخدام، وسجّل الكرنفالات</small></li>
+    </ol>
+    <div class="note">بعد التأكيد هتدخل بالإيميل، وكلمة السر هي رقم موبايلك.</div>
+    <div class="grid">
+      <label><span class="req">الاسم</span><input id="j_name" autocomplete="name"></label>
+      <label><span class="req">الإيبارشية</span><select id="j_eparchy" class="ep"><option value="">جاري تحميل الإيبارشيات...</option></select></label>
+      <label>الكنيسة التابع لها<input id="j_church"></label>
+      <label><span class="req">الموبايل (هيبقى كلمة السر)</span><input id="j_phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></label>
+      <label><span class="req">الإيميل (اللي هتدخل بيه)</span><input id="j_email" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com"></label>
+      <label>الخدمة الحالية<input id="j_service" placeholder="أمين خدمة / مدارس أحد..."></label>
+      <label>المؤهل الدراسي<input id="j_degree" placeholder="بكالوريوس تجارة..."></label>
+      <label class="hp" aria-hidden="true">Website<input id="j_website" tabindex="-1" autocomplete="off"></label>
+    </div>
+    <div class="row"><button class="btn" type="submit">ابعت للأدمن وانتظر التأكيد</button></div>
+    <div class="msg" id="joinMsg" role="status"></div>
+  </form>
+
   <form id="bookForm" data-panel="book" novalidate hidden>
     <div><h2>طلب حجز ماراثون</h2><p class="lead">اختار نوع الطلب: تدريب للخدام، أو كرنفال، أو الاتنين مع بعض.</p></div>
     <div class="note">المواعيد اللي هتكتبها مقترحة ومبدئية. فريق ماراثون هيتواصل مع مسئول المتابعة عشان يأكدها.</div>
@@ -709,7 +744,6 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
       <label><span class="req">الموبايل</span><input id="b_phone" type="tel" placeholder="01xxxxxxxxx"></label>
       <label>واتساب<input id="b_wa" type="tel"></label>
       <label><span class="req">الإيميل</span><input id="b_email" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com"></label>
-      <label class="hp" aria-hidden="true">Website<input id="b_website" tabindex="-1" autocomplete="off"></label>
     </div>
     <label>ملاحظات<textarea id="b_notes" placeholder="عدد الكنايس، أعمار الأطفال، الإمكانيات المتاحة..."></textarea></label>
     <div class="row"><button class="btn" type="submit">إرسال طلب الحجز</button></div>
@@ -1003,7 +1037,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-12a';
+  var APP_V='2026-12-12b';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1025,6 +1059,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
       mission:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
       stats:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
       confirm:'<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>',
+      join:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
       coord:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>'};
     document.querySelectorAll('.tabs button[data-tab]').forEach(function(b){
       var k=b.dataset.tab; if(!I[k]) return;
@@ -1040,7 +1075,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   function say(el,t,ok){ el.textContent=t; el.className='msg '+(ok?'ok':'err'); }
 
   // ===== الدخول =====
-  var PUBLIC=['about','steps','book','contact'], ADMIN=['coord','confirm','stats','mission','mine'];
+  var PUBLIC=['about','steps','join','contact'], ADMIN=['coord','confirm','stats','mission','mine'];
   var token='', user=null, pending='';
   try{ token=localStorage.getItem('mar_tok')||''; }catch(e){}
 
@@ -1054,7 +1089,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     if(PUBLIC.indexOf(name)===-1 && !user && !PREVIEW){ pending=name; askLogin(); return; }
     if(ADMIN.indexOf(name)>-1 && user && user.role!=='admin') name='about';
     showPanel(name, name);
-    $('#loginForm').hidden = !!user || name==='contact' || name==='book';
+    $('#loginForm').hidden = !!user || name==='contact' || name==='join';
     if(name==='stats' && !stats) loadStats();
     if(name==='coord') loadCoords();
     if(name==='mine') loadMine();
@@ -1074,6 +1109,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     $('#userbar').hidden=!u;
     $('#loginForm').hidden=!!u;
     document.querySelectorAll('[data-auth]').forEach(function(b){ b.hidden=!u; });
+    document.querySelectorAll('[data-guest]').forEach(function(b){ b.hidden=!!u; });
     try{ if(u) localStorage.setItem('mar_user',JSON.stringify(u)); else localStorage.removeItem('mar_user'); }catch(e){}
     document.querySelectorAll('[data-admin]').forEach(function(b){ b.hidden=!(u && u.role==='admin'); });
     if(!u) return;
@@ -1081,7 +1117,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     $('#u_role').textContent=u.role==='admin'?'· أدمن':'· منسق '+(u.eparchy||'');
     ['#t_by','#m_by','#r_by','#b_contact'].forEach(function(id){ if(!$(id).value) $(id).value=u.name||''; });
     if(u.eparchy && !savedEp) rememberEp(u.eparchy);
-    if(u.role==='admin') prefetchBk();
+    if(u.role==='admin'){ prefetchBk(); setTimeout(loadCoords,400); }
   }
   function logout(){
     token=''; stats=null; bk=null; try{ localStorage.removeItem('mar_tok'); }catch(e){} updBkBadge();
@@ -1200,7 +1236,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     if(!val('#b_contact')||!val('#b_phone')) return say(m,'اسم وموبايل مسئول المتابعة مطلوبين.',false);
     if(!phoneOk(val('#b_phone'))) return say(m,'رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.',false);
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('#b_email'))) return say(m,'اكتب إيميل صحيح لمسئول المتابعة، عشان يوصله تأكيد الميعاد.',false);
-    var p={website:val('#b_website'),eparchy:val('#b_eparchy'),training:t,carnival:c,
+    var p={eparchy:val('#b_eparchy'),training:t,carnival:c,
       tFrom:val('#b_tFrom'),tAlt:val('#b_tAlt'),tCount:val('#b_tCount'),tPlace:val('#b_tPlace'),tStay:$('#b_tStay').value,
       cFrom:val('#b_cFrom'),cAlt:val('#b_cAlt'),cKids:val('#b_cKids'),cPlace:val('#b_cPlace'),
       contact:val('#b_contact'),role:val('#b_role'),phone:val('#b_phone'),whatsapp:val('#b_wa'),email:val('#b_email'),notes:val('#b_notes')};
@@ -1294,12 +1330,47 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   function loadCoords(){
     if(PREVIEW) return;
     google.script.run.withSuccessHandler(function(list){
-      $('#c_count').textContent='('+fmt(list.length)+')';
-      $('#c_list').innerHTML = list.length ? list.map(function(c){
-        return '<li><span><b>'+esc(c.name)+'</b> · '+esc(c.eparchy)+'</span><small>'+esc(c.email)+'</small></li>';
+      coords=list||[];
+      var pend=coords.filter(function(c){ return c.status==='مستني التأكيد'; }).length;
+      $('#c_count').textContent='('+fmt(coords.length)+(pend?' · '+fmt(pend)+' مستني التأكيد':'')+')';
+      updCoordBadge(pend);
+      $('#c_list').innerHTML = coords.length ? coords.map(function(c,i){
+        var pc=c.status==='مستني التأكيد', rj=c.status==='مرفوض';
+        return '<li class="'+(pc?'pend':rj?'rej':'')+'"><span><b>'+esc(c.name)+'</b> · '+esc(c.eparchy)+(c.church?' · '+esc(c.church):'')+
+          (pc?' <em class="st s1">مستني التأكيد</em>':rj?' <em class="st s5">مرفوض</em>':'')+'</span>'+
+          '<small>'+esc(c.email)+(pc&&c.phone?' · '+esc(c.phone):'')+'</small>'+
+          (pc?'<span class="row"><button type="button" class="btn sm accent c_ok" data-i="'+i+'">تأكيد</button><button type="button" class="btn sm ghost c_no" data-i="'+i+'">رفض</button></span>':'')+'</li>';
       }).join('') : '<li class="empty">لسه مفيش منسقين متسجلين.</li>';
     }).withFailureHandler(function(err){ if(isAuthErr(err)) logout(); }).getCoordinators(token);
   }
+  var coords=[];
+  function updCoordBadge(n){
+    var b=document.querySelector('[data-tab="coord"]'); if(!b) return;
+    var bd=b.querySelector('.tab-badge');
+    if(!bd){ bd=document.createElement('span'); bd.className='tab-badge'; (b.querySelector('.ic')||b).appendChild(bd); }
+    bd.textContent=fmt(n); bd.hidden=!n;
+  }
+  $('#c_list').addEventListener('click',function(e){
+    var t=e.target, ok=t.classList.contains('c_ok'); if(!ok && !t.classList.contains('c_no')) return;
+    var c=coords[+t.dataset.i]; if(!c) return;
+    send('setCoordinatorStatus',{row:c.row,key:c.key,status:ok?'مفعّل':'مرفوض'},t,$('#coordMsg'),function(){
+      say($('#coordMsg'), ok ? ('اتأكد '+c.name+'، ووصله إيميل إنه يقدر يدخل دلوقتي.') : ('اترفض طلب '+c.name+'.'), true); loadCoords();
+    });
+  });
+  // المنسق بيسجل نفسه
+  $('#joinForm').addEventListener('submit',function(e){
+    e.preventDefault(); var m=$('#joinMsg');
+    if(!val('#j_name')||!val('#j_eparchy')) return say(m,'الاسم والإيبارشية مطلوبين.',false);
+    if(!phoneOk(val('#j_phone'))) return say(m,'رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.',false);
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('#j_email'))) return say(m,'الإيميل مش مظبوط.',false);
+    var p={website:val('#j_website'),name:val('#j_name'),eparchy:val('#j_eparchy'),church:val('#j_church'),phone:val('#j_phone'),
+      email:val('#j_email'),service:val('#j_service'),degree:val('#j_degree')};
+    var btn=$('#joinForm .btn[type=submit]'); btn.disabled=true; say(m,'جاري الإرسال...',true);
+    google.script.run.withSuccessHandler(function(name){
+        btn.disabled=false; rememberEp(p.eparchy); $('#joinForm').reset();
+        say(m,'وصل طلبك يا '+name+' ✓ مستني تأكيد أدمن ماراثون. هيوصلك إيميل أول ما يتأكد، وبعدها تدخل بالإيميل ورقم موبايلك.',true);
+      }).withFailureHandler(function(err){ btn.disabled=false; say(m,errText(err),false); }).registerCoordinator(p);
+  });
   $('#coordForm').addEventListener('submit',function(e){
     e.preventDefault(); var m=$('#coordMsg');
     if(!val('#c_name')||!val('#c_eparchy')) return say(m,'الاسم والإيبارشية مطلوبين.',false);
