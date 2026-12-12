@@ -328,7 +328,6 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
 .branches .br input:checked+span{border-color:var(--accent);background:#fff4ec;color:var(--accent);box-shadow:0 0 0 3px rgba(242,106,16,.16)}
 .branches .br input:checked+span b{color:var(--accent)}
 .branches .br input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
-.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
 </style>
 <script>
 /* ==== OFFLINE SAFE SAVE (v1) ====
@@ -431,7 +430,7 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
     <button role="tab" data-tab="steps" aria-selected="false">خطوات التأسيس</button>
     <button role="tab" data-tab="files" aria-selected="false" data-auth hidden>ملفات تنفيذ الكرنفال</button>
     <button role="tab" data-tab="team" aria-selected="false" data-auth hidden><span class="sn">١</span>الفريق المحلي</button>
-    <button role="tab" data-tab="book" aria-selected="false"><span class="sn">٢</span>طلب حجز</button>
+    <button role="tab" data-tab="book" aria-selected="false" data-auth hidden><span class="sn">٢</span>طلب حجز</button>
     <button role="tab" data-tab="report" aria-selected="false" data-auth hidden><span class="sn">٣</span>كرنفالات خدام الإيبارشية</button>
     <button role="tab" data-tab="mine" aria-selected="false" class="adm" data-admin hidden>متابعة إيبارشيتي</button>
     <button role="tab" data-tab="mission" aria-selected="false" class="adm" data-admin hidden><span dir="ltr">Marathon Mission</span></button>
@@ -447,7 +446,7 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
 
   <!-- LOGIN: بيظهر تحت التابات على طول لحد ما الشخص يعمل دخول -->
   <form id="loginForm" class="loginbox" novalidate>
-    <div><h2>سجّل دخولك لإضافة كرنفال أو فريق</h2>
+    <div><h2>سجّل دخولك لحجز أو إضافة كرنفال</h2>
       <p class="lead">لمنسقين الإيبارشيات وأدمن ماراثون: ادخل بالإيميل اللي اتسجلت بيه، وكلمة السر هي رقم موبايلك.</p></div>
     <div class="grid">
       <label><span class="req">الإيميل</span><input id="l_email" type="email" autocomplete="username" placeholder="name@gmail.com"></label>
@@ -708,8 +707,7 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
       <label>الصفة<input id="b_role" placeholder="أمين خدمة / كاهن / منسق"></label>
       <label><span class="req">الموبايل</span><input id="b_phone" type="tel" placeholder="01xxxxxxxxx"></label>
       <label>واتساب<input id="b_wa" type="tel"></label>
-      <label><span class="req">الإيميل</span><input id="b_email" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com"></label>
-      <label class="hp" aria-hidden="true">Website<input id="b_website" tabindex="-1" autocomplete="off"></label>
+      <label>الإيميل<input id="b_email" type="email"></label>
     </div>
     <label>ملاحظات<textarea id="b_notes" placeholder="عدد الكنايس، أعمار الأطفال، الإمكانيات المتاحة..."></textarea></label>
     <div class="row"><button class="btn" type="submit">إرسال طلب الحجز</button></div>
@@ -992,7 +990,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
         fetch(API_URL,{method:'POST',body:JSON.stringify({fn:k,args:args})})
           .then(function(r){ return r.json(); })
           .then(function(j){ if(j && j.ok){ ok && ok(j.data); } else { fail && fail({message:(j && j.error) || 'حصلت مشكلة، جرب تاني.'}); } })
-          .catch(function(){ fail && fail({message:'مفيش اتصال بالإنترنت أو السيرفر مش بيرد. جرب تاني.', net:true}); });
+          .catch(function(){ fail && fail({message:'مفيش اتصال بالإنترنت أو السيرفر مش بيرد. جرب تاني.'}); });
       };
     }});
     return p;
@@ -1003,7 +1001,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-12a';
+  var APP_V='2026-12-10a';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1040,7 +1038,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   function say(el,t,ok){ el.textContent=t; el.className='msg '+(ok?'ok':'err'); }
 
   // ===== الدخول =====
-  var PUBLIC=['about','steps','book','contact'], ADMIN=['coord','confirm','stats','mission','mine'];
+  var PUBLIC=['about','steps','contact'], ADMIN=['coord','confirm','stats','mission','mine'];
   var token='', user=null, pending='';
   try{ token=localStorage.getItem('mar_tok')||''; }catch(e){}
 
@@ -1054,7 +1052,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     if(PUBLIC.indexOf(name)===-1 && !user && !PREVIEW){ pending=name; askLogin(); return; }
     if(ADMIN.indexOf(name)>-1 && user && user.role!=='admin') name='about';
     showPanel(name, name);
-    $('#loginForm').hidden = !!user || name==='contact' || name==='book';
+    $('#loginForm').hidden = !!user || name==='contact';
     if(name==='stats' && !stats) loadStats();
     if(name==='coord') loadCoords();
     if(name==='mine') loadMine();
@@ -1199,14 +1197,13 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     if(c&&!val('#b_cFrom')) return say(m,'اكتب الميعاد المقترح للكرنفال.',false);
     if(!val('#b_contact')||!val('#b_phone')) return say(m,'اسم وموبايل مسئول المتابعة مطلوبين.',false);
     if(!phoneOk(val('#b_phone'))) return say(m,'رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.',false);
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('#b_email'))) return say(m,'اكتب إيميل صحيح لمسئول المتابعة، عشان يوصله تأكيد الميعاد.',false);
-    var p={website:val('#b_website'),eparchy:val('#b_eparchy'),training:t,carnival:c,
+    var p={eparchy:val('#b_eparchy'),training:t,carnival:c,
       tFrom:val('#b_tFrom'),tAlt:val('#b_tAlt'),tCount:val('#b_tCount'),tPlace:val('#b_tPlace'),tStay:$('#b_tStay').value,
       cFrom:val('#b_cFrom'),cAlt:val('#b_cAlt'),cKids:val('#b_cKids'),cPlace:val('#b_cPlace'),
       contact:val('#b_contact'),role:val('#b_role'),phone:val('#b_phone'),whatsapp:val('#b_wa'),email:val('#b_email'),notes:val('#b_notes')};
     send('submitBooking',p,$('#bookForm .btn[type=submit]'),m,function(type){
       rememberEp(p.eparchy); var ep=p.eparchy; $('#bookForm').reset(); $('#b_eparchy').value=ep; syncBlocks();
-      say(m,'وصل طلب الحجز ('+type+') كميعاد مبدئي. فريق ماراثون هيتواصل معاكم للتأكيد، وهيوصلكم إيميل لما الحالة تتغير.',true);
+      say(m,'وصل طلب الحجز ('+type+') كميعاد مبدئي. فريق ماراثون هيتواصل معاكم للتأكيد.',true);
     });
   });
   function rememberEp(v){ savedEp=v; try{ localStorage.setItem('mar_ep',v); }catch(e){} document.querySelectorAll('select.ep').forEach(function(sel){ if(!sel.value) sel.value=v; }); }
@@ -1220,7 +1217,6 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 
   function send(fn, payload, btn, msg, onOk){
     if(PREVIEW) return say(msg,'ده عرض تجريبي للملف. الإرسال بيشتغل من لينك الموقع بعد النشر من Apps Script.',false);
-    if(/^submit/.test(fn) && !payload._cid) payload._cid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
     btn.disabled=true; say(msg,'جاري الإرسال...',true);
     google.script.run
       .withSuccessHandler(function(r){ btn.disabled=false; onOk(r); })
