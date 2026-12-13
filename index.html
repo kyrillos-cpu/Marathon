@@ -468,7 +468,8 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
     </div>
     <div class="row"><button class="btn" type="submit">دخول</button></div>
     <div class="msg" id="loginMsg" role="status"></div>
-    <p class="hint">بعد الدخول هتظهرلك تابات التسجيل: الفريق المحلي، وطلب الحجز، وكرنفالات خدام الإيبارشية، وملفات تنفيذ الكرنفال. مش متسجل؟ كلّم أدمن ماراثون يسجّلك كمنسق لإيبارشيتك.</p>
+    <p class="hint">بعد الدخول هتظهرلك تابات التسجيل: الفريق المحلي، وطلب الحجز، وكرنفالات خدام الإيبارشية، وملفات تنفيذ الكرنفال. </p>
+    <button type="button" class="btn ghost sm" data-jump="join" style="margin-top:6px">مش متسجل؟ سجّل نفسك كمنسق ←</button>
   </form>
 
   <!-- ABOUT -->
@@ -1037,7 +1038,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-12b';
+  var APP_V='2026-12-13a';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
