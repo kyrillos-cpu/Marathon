@@ -177,7 +177,7 @@ header{border-bottom:4px solid var(--accent)}
 .minfo{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px;margin-bottom:40px}
 .minfo ul{margin:0;padding-right:20px;display:grid;gap:6px}
 .minfo li::marker{color:var(--accent)}
-.mat-stage{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mat-stage{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mat-stage button,.mat-topics button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:10px;padding:10px;cursor:pointer}
 .mat-stage button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
 .mat-topics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -920,8 +920,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
     </div>
     <div class="mat-stage" role="group" aria-label="المنهج">
       <button type="button" data-stage="ابتدائي" aria-pressed="true">منهج ابتدائي</button>
-      <button type="button" data-stage="إعدادي" aria-pressed="false">منهج إعدادي</button>
-      <button type="button" data-stage="ثانوي" aria-pressed="false">منهج ثانوي</button>
+      <button type="button" data-stage="إعدادي وثانوي" aria-pressed="false">منهج إعدادي وثانوي</button>
     </div>
     <div class="mat-topics" id="mat_topics" role="group" aria-label="الموضوع"></div>
     <div class="share-bar" id="mat_share"></div>
@@ -1418,12 +1417,12 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   var PART_ALIAS={'شرح الكرنفال':'عن الكرنفال','station 1':'Station 1','station 2':'Station 2','station 3':'Station 3','station 4':'Station 4','ستيشن 1':'Station 1','ستيشن 2':'Station 2','ستيشن 3':'Station 3','ستيشن 4':'Station 4'};
   function partOf(m){ var p=String(m.part||'').trim(); return PART_ALIAS[p]||PART_ALIAS[p.toLowerCase()]||p; }
   var mat=null, matStage='ابتدائي', matTopic=MAT_TOPICS[0];
-  try{ var ms=JSON.parse(localStorage.getItem('mar_mat_sel')||'{}'); if(ms.s) matStage=ms.s; if(ms.t && MAT_TOPICS.indexOf(ms.t)>-1) matTopic=ms.t; }catch(e){}
+  try{ var ms=JSON.parse(localStorage.getItem('mar_mat_sel')||'{}'); if(ms.s) matStage=(ms.s==='ابتدائي'?ms.s:'إعدادي وثانوي'); if(ms.t && MAT_TOPICS.indexOf(ms.t)>-1) matTopic=ms.t; }catch(e){}
   function ytId(u){ var m=String(u).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/); return m?m[1]:''; }
   function kindIcon(u){ u=String(u).toLowerCase(); if(ytId(u)) return '▶️'; if(/\.pdf(\?|$)/.test(u)) return '📕'; if(/drive\.google|docs\.google/.test(u)) return '📁'; return '🔗'; }
   function renderMat(){
     document.querySelectorAll('.mat-stage button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.stage===matStage); });
-    var inStage=(mat||[]).filter(function(m){ return m.stage===matStage; });
+    var inStage=(mat||[]).filter(function(m){ return (/^(إعدادي|اعدادي|ثانوي)$/.test(m.stage)?'إعدادي وثانوي':m.stage)===matStage; });
     $('#mat_topics').innerHTML=MAT_TOPICS.map(function(t){
       var n=inStage.filter(function(m){ return m.topic===t; }).length;
       return '<button type="button" data-topic="'+esc(t)+'" aria-pressed="'+(t===matTopic)+'">'+esc(t)+'<span class="cnt">'+(n?fmt(n)+' ملف':'لسه فاضي')+'</span></button>';
@@ -1436,7 +1435,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
       '<button type="button" class="btn sm ghost" id="mat_copy">نسخ اللينك</button></div>';
     $('#mat_parts').innerHTML=matPartsHtml(items);
   }
-  var LIB_ST={'ابتدائي':'primary','إعدادي':'prep','ثانوي':'secondary'}, LIB_TP={'الأكل':'food','الميديا':'media','السجاير':'smoking','مواد خطرة':'drugs','التنمر':'bullying','العلاقات':'relations'};
+  var LIB_ST={'ابتدائي':'primary','إعدادي وثانوي':'prep'}, LIB_TP={'الأكل':'food','الميديا':'media','السجاير':'smoking','مواد خطرة':'drugs','التنمر':'bullying','العلاقات':'relations'};
   function libKey(map,v){ for(var k in map) if(map[k]===v) return k; return v; }
   function libLink(st,tp){ return 'https://kyrillos-cpu.github.io/Marathon/?lib='+(LIB_ST[st]||encodeURIComponent(st))+'&t='+(LIB_TP[tp]||encodeURIComponent(tp)); }
   function libMsg(st,tp){ return 'ماراثون – «'+tp+'» (منهج '+st+')\nعن الكرنفال والمحطات الأربعة والفيديوهات:\n'+libLink(st,tp); }
@@ -1512,7 +1511,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   (function(){
     var q=new URLSearchParams(location.search), st=q.get('lib'), tp=q.get('t');
     if(!st || !tp) return;
-    st=libKey(LIB_ST,st); tp=libKey(LIB_TP,tp);
+    if(st==='secondary') st='prep'; st=libKey(LIB_ST,st); tp=libKey(LIB_TP,tp);
     document.body.classList.add('pubview');
     var box=document.createElement('section'); box.className='stats pub-lib';
     box.innerHTML='<div class="stats-head"><div><h2>'+esc(tp)+'</h2><p class="lead">منهج '+esc(st)+' · عن الكرنفال، والمحطات الأربعة، والفيديوهات</p></div></div><div id="pub_parts" style="display:grid;gap:12px"><p class="mat-empty">جاري التحميل...</p></div>'+
