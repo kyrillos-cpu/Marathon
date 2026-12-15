@@ -184,6 +184,10 @@ header{border-bottom:4px solid var(--accent)}
 .mat-topics button{padding:9px 6px;font-size:14px}
 .mat-topics button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .mat-topics button .cnt{display:block;font-size:11.5px;font-weight:500;opacity:.8}
+.mat-topics button .ti{display:block;width:54px;height:54px;margin:2px auto 6px}
+.mat-topics button .ti svg{width:100%;height:100%;display:block}
+.mat-topics button[aria-pressed="true"] .ti svg{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.mat-topics button[aria-pressed="true"] .ti{background:#fff;border-radius:50%}
 .mat-part{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
 .mat-part h3{display:flex;align-items:center;gap:8px}
 .mat-part h3 .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--teal-soft);font-size:16px}
@@ -1064,7 +1068,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-15c';
+  var APP_V='2026-12-15d';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1412,6 +1416,14 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 
   // ===== ملفات تنفيذ الكرنفال =====
   var MAT_TOPICS=['الأكل','الميديا','السجاير','مواد خطرة','التنمر','العلاقات'];
+  var MAT_ICON={
+    'الأكل':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fde8cf"/><path d="M14 30h36a18 18 0 0 1-36 0z" fill="#e8913a"/><path d="M17 26c2-9 28-9 30 0z" fill="#f2b25c"/><rect x="15" y="28" width="34" height="5" rx="2.5" fill="#6aa84f"/><rect x="16" y="33" width="32" height="6" rx="3" fill="#8b4a2b"/><circle cx="25" cy="22" r="1.3" fill="#fff6e6"/><circle cx="33" cy="20" r="1.3" fill="#fff6e6"/><circle cx="40" cy="23" r="1.3" fill="#fff6e6"/><path d="M44 10l-4 12" stroke="#d94b4b" stroke-width="3" stroke-linecap="round"/></svg>',
+    'الميديا':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#dde9fb"/><rect x="21" y="10" width="22" height="42" rx="5" fill="#2f4f7f"/><rect x="24" y="15" width="16" height="30" rx="2" fill="#7fb3f0"/><path d="M29 24v12l9-6z" fill="#fff"/><circle cx="32" cy="48.5" r="1.8" fill="#9bb7dc"/><circle cx="48" cy="17" r="6" fill="#e2574c"/><path d="M45.5 17h5M48 14.5v5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M12 24c-2 4-2 12 0 16M16 27c-1 3-1 7 0 10" stroke="#5b8bd0" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    'السجاير':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#ececec"/><rect x="10" y="34" width="38" height="8" rx="1.5" fill="#fff" stroke="#bbb"/><rect x="10" y="34" width="11" height="8" rx="1.5" fill="#e0a25a"/><rect x="46" y="34" width="5" height="8" fill="#e65c2c"/><path d="M50 30c-3-4 3-6 0-10M54 28c-2-3 2-5 0-8" stroke="#9a9a9a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="32" cy="32" r="25" fill="none" stroke="#d93a3a" stroke-width="4.5"/><path d="M14 14l36 36" stroke="#d93a3a" stroke-width="4.5" stroke-linecap="round"/></svg>',
+    'مواد خطرة':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#efe3fa"/><rect x="22" y="12" width="20" height="7" rx="2" fill="#7a4bb0"/><rect x="19" y="18" width="26" height="34" rx="5" fill="#b590e0"/><rect x="19" y="27" width="26" height="15" fill="#fff"/><path d="M32 29l6 11H26z" fill="#f2c230" stroke="#333" stroke-width="1.3" stroke-linejoin="round"/><path d="M32 32.5v3.5" stroke="#333" stroke-width="1.6" stroke-linecap="round"/><circle cx="32" cy="38" r=".9" fill="#333"/><ellipse cx="51" cy="46" rx="5" ry="2.6" transform="rotate(-35 51 46)" fill="#e25b7a"/><ellipse cx="13" cy="44" rx="4.5" ry="2.4" transform="rotate(25 13 44)" fill="#5bb0e2"/></svg>',
+    'التنمر':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fde4e1"/><circle cx="22" cy="20" r="7" fill="#c0503f"/><path d="M11 50c0-13 22-13 22 0z" fill="#c0503f"/><path d="M30 34l9-4" stroke="#c0503f" stroke-width="4" stroke-linecap="round"/><circle cx="46" cy="33" r="5" fill="#f0a06a"/><path d="M38 52c0-10 16-10 16 0z" fill="#f0a06a"/><path d="M43 33.5q3-2 6 0" stroke="#7a3b1e" stroke-width="1.3" fill="none"/><path d="M40 16l3 4M47 14v5M53 17l-3 4" stroke="#d93a3a" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    'العلاقات':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#e0f4ea"/><circle cx="21" cy="25" r="6.5" fill="#3f9a6e"/><path d="M10 50c0-12 22-12 22 0z" fill="#3f9a6e"/><circle cx="43" cy="25" r="6.5" fill="#e8913a"/><path d="M32 50c0-12 22-12 22 0z" fill="#e8913a"/><path d="M32 18c-2-4-8-2-6 2l6 6 6-6c2-4-4-6-6-2z" fill="#e2574c"/></svg>'
+  };
   var MAT_PARTS=[['عن الكرنفال','📄','فكرة الكرنفال وخطة اليوم'],['Station 1','①','ملفات وماتريال المحطة الأولى'],['Station 2','②','ملفات وماتريال المحطة التانية'],
     ['Station 3','③','ملفات وماتريال المحطة التالتة'],['Station 4','④','ملفات وماتريال المحطة الرابعة'],['الفيديوهات','🎬','فيديوهات الموضوع']];
   var PART_ALIAS={'شرح الكرنفال':'عن الكرنفال','station 1':'Station 1','station 2':'Station 2','station 3':'Station 3','station 4':'Station 4','ستيشن 1':'Station 1','ستيشن 2':'Station 2','ستيشن 3':'Station 3','ستيشن 4':'Station 4'};
@@ -1425,7 +1437,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     var inStage=(mat||[]).filter(function(m){ return (/^(إعدادي|اعدادي|ثانوي)$/.test(m.stage)?'إعدادي وثانوي':m.stage)===matStage; });
     $('#mat_topics').innerHTML=MAT_TOPICS.map(function(t){
       var n=inStage.filter(function(m){ return m.topic===t; }).length;
-      return '<button type="button" data-topic="'+esc(t)+'" aria-pressed="'+(t===matTopic)+'">'+esc(t)+'<span class="cnt">'+(n?fmt(n)+' ملف':'لسه فاضي')+'</span></button>';
+      return '<button type="button" data-topic="'+esc(t)+'" aria-pressed="'+(t===matTopic)+'"><span class="ti" aria-hidden="true">'+(MAT_ICON[t]||'')+'</span>'+esc(t)+'<span class="cnt">'+(n?fmt(n)+' ملف':'لسه فاضي')+'</span></button>';
     }).join('');
     var items=inStage.filter(function(m){ return m.topic===matTopic; });
     var link=libLink(matStage,matTopic);
