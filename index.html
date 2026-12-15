@@ -1101,7 +1101,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-15j';
+  var APP_V='2026-12-15k';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1483,7 +1483,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   var LIB_ST={'ابتدائي':'primary','إعدادي وثانوي':'prep'}, LIB_TP={'الأكل':'food','الميديا':'media','السجاير':'smoking','مواد خطرة':'drugs','التنمر':'bullying','العلاقات':'relations'};
   function libKey(map,v){ for(var k in map) if(map[k]===v) return k; return v; }
   function libLink(st,tp){ return 'https://kyrillos-cpu.github.io/Marathon/?lib='+(LIB_ST[st]||encodeURIComponent(st))+'&t='+(LIB_TP[tp]||encodeURIComponent(tp)); }
-  function libMsg(st,tp){ return 'ماراثون – «'+tp+'» (منهج '+st+')\nعن الكرنفال والمحطات الأربعة والفيديوهات:\n'+libLink(st,tp); }
+  function libMsg(st,tp){ return 'كرنفال '+tp+'\n'+libLink(st,tp); }
   var partSel={};
   function matPartsHtml(items, box){
     box=box||'main';
