@@ -177,7 +177,7 @@ header{border-bottom:4px solid var(--accent)}
 .minfo{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px;margin-bottom:40px}
 .minfo ul{margin:0;padding-right:20px;display:grid;gap:6px}
 .minfo li::marker{color:var(--accent)}
-.mat-stage{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mat-stage{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mat-stage button,.mat-topics button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:10px;padding:10px;cursor:pointer}
 .mat-stage button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
 .mat-topics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -340,6 +340,14 @@ form,.panel-s,.kpi,.userbar,.vm,.found details,.step,.minfo,.mat-part,.bk,.conta
 .jsteps b{font-size:13.5px}
 .jsteps small{font-size:11.5px;color:var(--muted);line-height:1.4}
 .hp{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);opacity:0;pointer-events:none;margin:0!important;padding:0!important}
+.share-bar{display:grid;gap:8px;padding:12px;border-radius:14px;background:#fff4ec;border:1.5px solid #f2b98c!important;margin:2px 0}
+.share-bar:empty{display:none}
+.share-bar .sb-t{display:flex;flex-direction:column;gap:2px}
+.share-bar .sb-t small{color:var(--muted);font-size:12px}
+.share-bar .sb-l{font-size:12.5px;background:#fff!important;direction:ltr;text-align:left}
+.share-bar .sb-b{display:flex;gap:8px;flex-wrap:wrap}
+.share-bar .btn.wa{background:#25d366!important;color:#fff!important;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+body.pubview .tabs,body.pubview #loginForm,body.pubview #userbar,body.pubview main [data-panel]{display:none!important}
 </style>
 <script>
 /* ==== OFFLINE SAFE SAVE (v1) ====
@@ -446,7 +454,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
     <button role="tab" data-tab="about" aria-selected="true">عن الخدمة</button>
     <button role="tab" data-tab="steps" aria-selected="false">خطوات التأسيس</button>
     <button role="tab" data-tab="join" aria-selected="false" data-guest>سجّل نفسك كمنسق</button>
-    <button role="tab" data-tab="files" aria-selected="false" data-auth hidden>ملفات تنفيذ الكرنفال</button>
+    <button role="tab" data-tab="files" aria-selected="false" class="adm" data-admin hidden>المكتبة · Library</button>
     <button role="tab" data-tab="team" aria-selected="false" data-auth hidden><span class="sn">١</span>الفريق المحلي</button>
     <button role="tab" data-tab="book" aria-selected="false" data-auth hidden><span class="sn">٢</span>طلب حجز</button>
     <button role="tab" data-tab="report" aria-selected="false" data-auth hidden><span class="sn">٣</span>كرنفالات خدام الإيبارشية</button>
@@ -895,14 +903,16 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
   <!-- CARNIVAL FILES -->
   <section data-panel="files" class="stats" hidden>
     <div class="stats-head">
-      <div><h2>ملفات تنفيذ الكرنفال</h2><p class="lead">اختار المنهج والموضوع، وهتلاقي شرح الكرنفال والماتريال والفيديوهات.</p></div>
+      <div><h2>المكتبة · Library</h2><p class="lead">اختار المرحلة والموضوع. كل موضوع ليه لينك تبعته لأي حد على واتساب، فيفتح ملفاته وفيديوهاته على طول من غير دخول.</p></div>
       <button class="btn ghost sm" type="button" id="mat_refresh">تحديث</button>
     </div>
     <div class="mat-stage" role="group" aria-label="المنهج">
       <button type="button" data-stage="ابتدائي" aria-pressed="true">منهج ابتدائي</button>
       <button type="button" data-stage="إعدادي" aria-pressed="false">منهج إعدادي</button>
+      <button type="button" data-stage="ثانوي" aria-pressed="false">منهج ثانوي</button>
     </div>
     <div class="mat-topics" id="mat_topics" role="group" aria-label="الموضوع"></div>
+    <div class="share-bar" id="mat_share"></div>
     <div id="mat_parts" style="display:grid;gap:12px"></div>
     <div class="msg" id="matMsg" role="status"></div>
   </section>
@@ -1043,7 +1053,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-13a';
+  var APP_V='2026-12-15a';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1081,7 +1091,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   function say(el,t,ok){ el.textContent=t; el.className='msg '+(ok?'ok':'err'); }
 
   // ===== الدخول =====
-  var PUBLIC=['about','steps','join','contact'], ADMIN=['coord','confirm','stats','mission','mine'];
+  var PUBLIC=['about','steps','join','contact'], ADMIN=['coord','confirm','stats','mission','mine','files'];
   var token='', user=null, pending='';
   try{ token=localStorage.getItem('mar_tok')||''; }catch(e){}
 
@@ -1404,7 +1414,19 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
       return '<button type="button" data-topic="'+esc(t)+'" aria-pressed="'+(t===matTopic)+'">'+esc(t)+'<span class="cnt">'+(n?fmt(n)+' ملف':'لسه فاضي')+'</span></button>';
     }).join('');
     var items=inStage.filter(function(m){ return m.topic===matTopic; });
-    $('#mat_parts').innerHTML=MAT_PARTS.map(function(p){
+    var link=libLink(matStage,matTopic);
+    $('#mat_share').innerHTML='<div class="sb-t"><b>لينك «'+esc(matTopic)+'» – منهج '+esc(matStage)+'</b><small>أي حد يفتحه هيشوف ملفات الموضوع ده بس، من غير دخول.</small></div>'+
+      '<input class="sb-l" readonly dir="ltr" value="'+esc(link)+'" onclick="this.select()">'+
+      '<div class="sb-b"><a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(libMsg(matStage,matTopic))+'">إرسال على واتساب</a>'+
+      '<button type="button" class="btn sm ghost" id="mat_copy">نسخ اللينك</button></div>';
+    $('#mat_parts').innerHTML=matPartsHtml(items);
+  }
+  var LIB_ST={'ابتدائي':'primary','إعدادي':'prep','ثانوي':'secondary'}, LIB_TP={'الأكل':'food','الميديا':'media','السجاير':'smoking','مواد خطرة':'drugs','التنمر':'bullying','العلاقات':'relations'};
+  function libKey(map,v){ for(var k in map) if(map[k]===v) return k; return v; }
+  function libLink(st,tp){ return 'https://kyrillos-cpu.github.io/Marathon/?lib='+(LIB_ST[st]||encodeURIComponent(st))+'&t='+(LIB_TP[tp]||encodeURIComponent(tp)); }
+  function libMsg(st,tp){ return 'ماراثون – «'+tp+'» (منهج '+st+')\nشرح الكرنفال والماتريال والفيديوهات:\n'+libLink(st,tp); }
+  function matPartsHtml(items){
+    return MAT_PARTS.map(function(p){
       var list=items.filter(function(m){ return m.part===p[0]; });
       var body=list.length ? list.map(function(m){
         var y=p[0]==='الفيديوهات' ? ytId(m.url) : '';
@@ -1415,6 +1437,27 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
       return '<div class="mat-part"><h3><span class="ic" aria-hidden="true">'+p[1]+'</span>'+p[0]+'</h3><p class="hint">'+p[2]+'</p>'+body+'</div>';
     }).join('');
   }
+  document.addEventListener('click',function(e){
+    if(e.target.id!=='mat_copy') return;
+    var inp=$('#mat_share .sb-l'), b=e.target;
+    var done=function(){ b.textContent='اتنسخ ✓'; setTimeout(function(){ b.textContent='نسخ اللينك'; },1500); };
+    try{ navigator.clipboard.writeText(inp.value).then(done,function(){ inp.select(); document.execCommand('copy'); done(); }); }catch(_){ inp.select(); document.execCommand('copy'); done(); }
+  });
+
+  // ===== لينك المكتبة العام: ?lib=المرحلة&t=الموضوع =====
+  (function(){
+    var q=new URLSearchParams(location.search), st=q.get('lib'), tp=q.get('t');
+    if(!st || !tp) return;
+    st=libKey(LIB_ST,st); tp=libKey(LIB_TP,tp);
+    document.body.classList.add('pubview');
+    var box=document.createElement('section'); box.className='stats pub-lib';
+    box.innerHTML='<div class="stats-head"><div><h2>'+esc(tp)+'</h2><p class="lead">منهج '+esc(st)+' · شرح الكرنفال والماتريال والفيديوهات</p></div></div><div id="pub_parts" style="display:grid;gap:12px"><p class="mat-empty">جاري التحميل...</p></div>'+
+      '<p class="hint" style="text-align:center;margin-top:14px">من خدمة ماراثون للتوعية ضد الإدمانات · <a href="'+esc(location.origin+location.pathname)+'">موقع ماراثون</a></p>';
+    var main=document.querySelector('main')||document.body; main.prepend(box);
+    google.script.run.withSuccessHandler(function(list){ $('#pub_parts').innerHTML=matPartsHtml(list||[]); })
+      .withFailureHandler(function(err){ $('#pub_parts').innerHTML='<p class="mat-empty">'+esc(errText(err))+'</p>'; })
+      .getTopicMaterials(st,tp);
+  })();
   function loadMat(force){
     renderMat();
     if(PREVIEW || (mat && !force)) return;
