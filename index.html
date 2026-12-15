@@ -226,6 +226,15 @@ header{border-bottom:4px solid var(--accent)}
 .pv-bar button,.pv-bar a{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:999px;padding:7px 12px;background:#fff;color:#222;cursor:pointer;text-decoration:none;flex:none}
 .pv-bar .pv-x{width:36px;height:36px;padding:0;font-size:18px}
 .pv iframe{flex:1;width:100%;border:0;background:#fff}
+.pv iframe[hidden],.pv-pages[hidden]{display:none}
+.pv-pages{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;display:flex;flex-direction:column;gap:8px;background:#e7e1d8}
+.pv-pg{width:100%;background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15);overflow:hidden;flex:none}
+.pv-pg canvas{display:block;width:100%;height:auto}
+.pv-count{margin:0;text-align:center;font-size:12.5px;font-weight:700;color:#6b5b4a}
+.pv-msg{margin:auto;text-align:center;display:grid;gap:12px;justify-items:center;color:#5a4a3a;font-weight:700}
+.pv-msg p{margin:0}
+.pv-spin{width:34px;height:34px;border-radius:50%;border:4px solid #d6cbbd;border-top-color:var(--accent);animation:pvs 0.8s linear infinite}
+@keyframes pvs{to{transform:rotate(360deg)}}
 .gal-list{display:grid;grid-template-columns:min(100%,250px);justify-content:center;gap:10px}
 .gal-card{margin:0;background:#fff;border:1.5px solid #c4b5a3;border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;padding:0;font:inherit;text-align:center;color:inherit}
 .gal-card:active{transform:scale(.97)}
@@ -1115,7 +1124,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-15m';
+  var APP_V='2026-12-15n';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1543,12 +1552,19 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     lb.classList.add('on'); ovOpen('lb'); }
   var ovStack=[];
   function ovOpen(id){ if(ovStack.indexOf(id)<0){ ovStack.push(id); try{ history.pushState({ov:id},''); }catch(_){} } document.body.style.overflow='hidden'; }
-  function ovHide(id){ var el=$('#'+id); if(el) el.classList.remove('on'); if(id==='pv'){ var f=el&&el.querySelector('iframe'); if(f) f.src='about:blank'; } ovStack=ovStack.filter(function(x){ return x!==id; }); if(!ovStack.length) document.body.style.overflow=''; }
+  function ovHide(id){ var el=$('#'+id); if(el) el.classList.remove('on'); if(id==='pv'){ var f=el&&el.querySelector('iframe'); if(f) f.src='about:blank'; if(el&&el.stopPdf) el.stopPdf(); } ovStack=ovStack.filter(function(x){ return x!==id; }); if(!ovStack.length) document.body.style.overflow=''; }
   function ovClose(id){ if(ovStack.indexOf(id)>-1) history.back(); else ovHide(id); }
   window.addEventListener('popstate',function(){ var id=ovStack[ovStack.length-1]; if(id) ovHide(id); });
   function lbClose(){ ovClose('lb'); }
   function pvUrl(u){ var y=ytId(u); if(y) return 'https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1'; var m=String(u).match(/drive\.google\.com\/file\/d\/([^/?#]+)/); if(m) return 'https://drive.google.com/file/d/'+m[1]+'/preview';
-    if(/\.pdf(\?|#|$)/i.test(u)) return 'https://docs.google.com/gview?embedded=1&url='+encodeURIComponent(u); return ''; }
+    if(isPdf(u)) return 'pdf'; return ''; }
+  function isPdf(u){ return /\.pdf(\?|#|$)/i.test(String(u||'')); }
+  var pdfjsP=null;
+  function loadPdfJs(){ if(pdfjsP) return pdfjsP; pdfjsP=new Promise(function(ok,no){ if(window.pdfjsLib) return ok(window.pdfjsLib);
+      var sc=document.createElement('script'); sc.src='vendor/pdfjs/pdf.min.js';
+      sc.onload=function(){ try{ pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.js'; ok(pdfjsLib); }catch(e){ no(e); } };
+      sc.onerror=function(e){ pdfjsP=null; no(e); }; document.head.appendChild(sc); }); return pdfjsP; }
+  function pdfSrc(u){ try{ var x=new URL(u,location.href); if(x.host==='kyrillos-cpu.github.io' && location.host==='kyrillos-cpu.github.io') return x.pathname; }catch(_){} return u; }
   function shareUrl(t,u){ if(navigator.share){ navigator.share({title:t,url:u}).catch(function(){}); } else window.open('https://wa.me/?text='+encodeURIComponent(t+'\n'+u),'_blank'); }
   (function(){
     var pv=document.createElement('div'); pv.id='pv'; pv.className='pv'; pv.setAttribute('role','dialog'); pv.setAttribute('aria-modal','true');
@@ -1558,10 +1574,36 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
       if(e.target.closest('.pv-x')) return ovClose('pv');
       if(e.target.closest('.pv-share')) return shareUrl(pv.querySelector('b').textContent, pv.dataset.u);
     });
+    var pages=document.createElement('div'); pages.className='pv-pages'; pv.appendChild(pages);
+    var run=0, curDoc=null, io=null;
+    function stopPdf(){ run++; if(io){ io.disconnect(); io=null; } if(curDoc){ try{ curDoc.destroy(); }catch(_){} curDoc=null; } pages.innerHTML=''; }
+    pv.stopPdf=stopPdf;
+    function failPdf(u){ pages.innerHTML='<div class="pv-msg"><p>مقدرناش نعرض الملف هنا.</p><a class="btn" href="'+esc(u)+'" target="_blank" rel="noopener">افتح الملف</a></div>'; }
+    function showPdf(u){
+      var my=++run; pages.innerHTML='<div class="pv-msg"><span class="pv-spin"></span><p>جاري فتح الملف...</p></div>';
+      loadPdfJs().then(function(lib){ return lib.getDocument({url:pdfSrc(u)}).promise; }).then(function(doc){
+        if(my!==run){ doc.destroy(); return; } curDoc=doc;
+        return doc.getPage(1).then(function(p1){
+          if(my!==run) return;
+          var v1=p1.getViewport({scale:1}); pages.innerHTML='';
+          var render=function(box){ if(box.dataset.done) return; box.dataset.done='1';
+            doc.getPage(+box.dataset.n).then(function(pg){ if(my!==run) return;
+              var w=pages.clientWidth-16, dpr=Math.min(window.devicePixelRatio||1,2), vp0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:w*dpr/vp0.width});
+              var c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height; box.style.aspectRatio=vp0.width+'/'+vp0.height; box.appendChild(c);
+              return pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise; }).catch(function(){ box.dataset.done=''; }); };
+          io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) render(e.target); }); },{root:pages,rootMargin:'600px 0px'}):null;
+          for(var i=1;i<=doc.numPages;i++){ var box=document.createElement('div'); box.className='pv-pg'; box.dataset.n=i; box.style.aspectRatio=v1.width+'/'+v1.height; pages.appendChild(box); if(io) io.observe(box); else render(box); }
+          if(doc.numPages>1){ var tag=document.createElement('p'); tag.className='pv-count'; tag.textContent=fmt(doc.numPages)+' صفحات'; pages.insertBefore(tag,pages.firstChild); }
+        });
+      }).catch(function(){ if(my===run) failPdf(u); });
+    }
     window.openFile=function(u,t){ var v=pvUrl(u); if(!v){ window.open(u,'_blank','noopener'); return; }
       pv.dataset.u=u; pv.querySelector('b').textContent=t||'ملف'; pv.querySelector('.pv-open').href=u;
       pv.querySelector('.pv-open').hidden=!!ytId(u);
-      pv.querySelector('iframe').src=v; pv.classList.add('on'); ovOpen('pv'); };
+      var fr=pv.querySelector('iframe');
+      if(v==='pdf'){ fr.hidden=true; fr.src='about:blank'; pages.hidden=false; showPdf(u); }
+      else { stopPdf(); pages.hidden=true; fr.hidden=false; fr.src=v; }
+      pv.classList.add('on'); ovOpen('pv'); };
     document.addEventListener('click',function(e){
       var a=e.target.closest('.mat-item a.btn[href]'); if(!a) return;
       var u=a.getAttribute('href'); if(!pvUrl(u)) return;
