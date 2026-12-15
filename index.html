@@ -196,6 +196,17 @@ header{border-bottom:4px solid var(--accent)}
 .mat-item .t b{display:block;overflow-wrap:anywhere}
 .mat-item .t small{color:var(--muted)}
 .mat-item a.btn{text-decoration:none;flex:none}
+.gal{display:grid;gap:10px;margin-top:4px}
+.gal-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.gal-tabs button{font:inherit;font-size:13.5px;font-weight:700;border:1.5px solid #c4b5a3;background:#fff;color:var(--muted);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.gal-tabs button i{font-style:normal;font-size:11px;background:var(--line);color:var(--ink,#333);border-radius:999px;padding:0 7px;min-width:18px;text-align:center}
+.gal-tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.gal-tabs button[aria-pressed="true"] i{background:rgba(255,255,255,.3);color:inherit}
+.gal-list{display:grid;gap:12px}
+.gal-card{margin:0;background:#fff;border:1.5px solid #c4b5a3;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(80,50,20,.08)}
+.gal-card img{display:block;width:100%;height:auto;background:#fff}
+.gal-card figcaption{padding:8px 12px;font-weight:700;font-size:14px;border-top:1px solid var(--line);background:var(--bg)}
+.gal-card figcaption small{display:block;font-weight:500;color:var(--muted);font-size:12px}
 .mat-video{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#000}
 .mat-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .mat-empty{color:var(--muted);font-size:14px;margin:0}
@@ -1060,7 +1071,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-15d';
+  var APP_V='2026-12-15e';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1453,14 +1464,34 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     }).join('')+'</div>';
     var p=MAT_PARTS.filter(function(x){ return x[0]===cur; })[0];
     var list=items.filter(function(m){ return partOf(m)===p[0]; });
+    var imgs=list.filter(function(m){ return isImg(m.url); }); list=list.filter(function(m){ return !isImg(m.url); });
     var body=list.length ? list.map(function(m){
       var y=ytId(m.url);
       var head='<div class="mat-item"><span aria-hidden="true">'+kindIcon(m.url)+'</span><div class="t"><b>'+esc(m.title||'بدون عنوان')+'</b>'+(m.note?'<small>'+esc(m.note)+'</small>':'')+'</div>'+
         '<a class="btn sm" href="'+esc(m.url)+'" target="_blank" rel="noopener">فتح</a></div>';
       return y ? head+'<div class="mat-video"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/'+y+'" title="'+esc(m.title)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' : head;
-    }).join('') : '<p class="mat-empty">لسه مفيش حاجة هنا.</p>';
+    }).join('') : (imgs.length?'':'<p class="mat-empty">لسه مفيش حاجة هنا.</p>');
+    body+=galleryHtml(imgs, box+'|'+p[0]);
     return tabs+'<div class="mat-part"><h3><span class="ic" aria-hidden="true">'+p[1]+'</span>'+(p[0].indexOf('Station')===0?'<span dir="ltr">'+p[0]+'</span>':p[0])+'</h3><p class="hint">'+p[2]+'</p>'+body+'</div>';
   }
+  function isImg(u){ return /\.(jpe?g|png|webp|gif)(\?|$)/i.test(String(u||'')); }
+  var galSel={};
+  function galleryHtml(imgs, key){
+    if(!imgs.length) return '';
+    var groups=[], by={};
+    imgs.forEach(function(m){ var t=String(m.title||''), i=t.indexOf(' · '), g=i>-1?t.slice(0,i):'الصور', c=i>-1?t.slice(i+3):t;
+      if(!by[g]){ by[g]=[]; groups.push(g); } by[g].push({m:m,c:c}); });
+    var cur=galSel[key]; if(groups.indexOf(cur)<0) cur=groups[0];
+    var chips=groups.length>1?'<div class="gal-tabs" data-key="'+esc(key)+'">'+groups.map(function(g){ return '<button type="button" data-g="'+esc(g)+'" aria-pressed="'+(g===cur)+'">'+esc(g)+'<i>'+fmt(by[g].length)+'</i></button>'; }).join('')+'</div>':'';
+    return '<div class="gal">'+chips+'<div class="gal-list">'+by[cur].map(function(x){
+      return '<figure class="gal-card"><a href="'+esc(x.m.url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(x.m.url)+'" alt="'+esc(x.c)+'"></a>'+(x.c?'<figcaption>'+esc(x.c)+(x.m.note?'<small>'+esc(x.m.note)+'</small>':'')+'</figcaption>':'')+'</figure>';
+    }).join('')+'</div></div>';
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.gal-tabs button[data-g]'); if(!b) return;
+    var key=b.parentNode.dataset.key; galSel[key]=b.dataset.g;
+    if(key.indexOf('pub|')===0) $('#pub_parts').innerHTML=matPartsHtml(pubItems,'pub'); else renderMat();
+  });
   var pubItems=[];
   document.addEventListener('click',function(e){
     var b=e.target.closest('.part-tabs button[data-part]'); if(!b) return;
