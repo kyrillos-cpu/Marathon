@@ -352,6 +352,14 @@ body.pubview .tabs,body.pubview #loginForm,body.pubview #userbar,body.pubview ma
 .part-tabs button{font:inherit;font-weight:700;font-size:13px;padding:9px 4px;border-radius:11px;border:1.5px solid #c4b5a3;background:rgba(255,255,255,.7);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
 .part-tabs button i{font-style:normal;font-size:10.5px;background:var(--accent);color:#fff;border-radius:99px;padding:1px 6px}
 .part-tabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.mat-add{display:grid;gap:8px;margin-top:12px;padding:12px;border-radius:12px;border:1.5px dashed #c4b5a3;background:rgba(255,255,255,.55)}
+.mat-add textarea{font:inherit;width:100%;border-radius:11px;padding:10px;border:1px solid #c4b5a3;background:#e8e2da;box-sizing:border-box}
+.seg-mini{display:flex;gap:6px}
+.seg-mini button{flex:1;font:inherit;font-weight:700;font-size:13px;padding:7px;border-radius:10px;border:1.5px solid #c4b5a3;background:#fff;cursor:pointer}
+.seg-mini button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.mat-item{position:relative}
+.mat-text p{margin:4px 0 0;white-space:pre-wrap;line-height:1.7}
+.mat-del{position:absolute;top:-9px;inset-inline-end:-6px;min-width:26px;height:26px;border-radius:99px;border:0;background:#fde8e8;color:#c62828;font-weight:800;cursor:pointer;font-size:12px;padding:0 8px;z-index:2}
 </style>
 <script>
 /* ==== OFFLINE SAFE SAVE (v1) ====
@@ -1057,7 +1065,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-15a';
+  var APP_V='2026-12-15b';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1432,7 +1440,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   function libKey(map,v){ for(var k in map) if(map[k]===v) return k; return v; }
   function libLink(st,tp){ return 'https://kyrillos-cpu.github.io/Marathon/?lib='+(LIB_ST[st]||encodeURIComponent(st))+'&t='+(LIB_TP[tp]||encodeURIComponent(tp)); }
   function libMsg(st,tp){ return 'ماراثون – «'+tp+'» (منهج '+st+')\nعن الكرنفال والمحطات الأربعة والفيديوهات:\n'+libLink(st,tp); }
-  var partSel={};
+  var partSel={}, addKind='text';
   function matPartsHtml(items, box){
     box=box||'main';
     var cur=partSel[box]||MAT_PARTS[0][0];
@@ -1442,15 +1450,52 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     }).join('')+'</div>';
     var p=MAT_PARTS.filter(function(x){ return x[0]===cur; })[0];
     var list=items.filter(function(m){ return partOf(m)===p[0]; });
+    var adm=box==='main' && user && user.role==='admin';
     var body=list.length ? list.map(function(m){
+      var del=adm && m.row ? '<button type="button" class="mat-del" data-row="'+m.row+'" data-title="'+esc(m.title)+'" title="مسح" aria-label="مسح">×</button>' : '';
+      if(!m.url) return '<div class="mat-item mat-text">'+del+'<div class="t"><b>'+esc(m.title||'ملاحظة')+'</b><p>'+esc(m.note)+'</p></div></div>';
       var y=ytId(m.url);
-      var head='<div class="mat-item"><span aria-hidden="true">'+kindIcon(m.url)+'</span><div class="t"><b>'+esc(m.title||'بدون عنوان')+'</b>'+(m.note?'<small>'+esc(m.note)+'</small>':'')+'</div>'+
+      var head='<div class="mat-item">'+del+'<span aria-hidden="true">'+kindIcon(m.url)+'</span><div class="t"><b>'+esc(m.title||'بدون عنوان')+'</b>'+(m.note?'<small>'+esc(m.note)+'</small>':'')+'</div>'+
         '<a class="btn sm" href="'+esc(m.url)+'" target="_blank" rel="noopener">فتح</a></div>';
       return y ? head+'<div class="mat-video"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/'+y+'" title="'+esc(m.title)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' : head;
     }).join('') : '<p class="mat-empty">لسه مفيش حاجة هنا.</p>';
+    if(adm) body+='<div class="mat-add"><b>+ إضافة في «'+esc(p[0])+'»</b>'+
+      '<div class="seg-mini" role="group"><button type="button" data-k="text" aria-pressed="'+(addKind==='text')+'">✍️ كلام</button><button type="button" data-k="link" aria-pressed="'+(addKind==='link')+'">🔗 لينك</button><button type="button" data-k="file" aria-pressed="'+(addKind==='file')+'">📎 ملف</button></div>'+
+      '<input class="ma-title" placeholder="العنوان (اختياري)">'+
+      (addKind==='text'?'<textarea class="ma-text" rows="4" placeholder="اكتب هنا..."></textarea>':'')+
+      (addKind==='link'?'<input class="ma-url" type="url" dir="ltr" placeholder="https://..."><input class="ma-note" placeholder="وصف قصير (اختياري)">':'')+
+      (addKind==='file'?'<input class="ma-file" type="file"><input class="ma-note" placeholder="وصف قصير (اختياري)"><small class="hint">بيترفع على Drive في فولدر «Marathon Library»، وأي حد معاه لينك الموضوع يقدر يفتحه. أقصى حجم ٢٥ ميجا.</small>':'')+
+      '<div class="row"><button type="button" class="btn sm ma-save">إضافة</button><span class="msg ma-msg"></span></div></div>';
     return tabs+'<div class="mat-part"><h3><span class="ic" aria-hidden="true">'+p[1]+'</span>'+(p[0].indexOf('Station')===0?'<span dir="ltr">'+p[0]+'</span>':p[0])+'</h3><p class="hint">'+p[2]+'</p>'+body+'</div>';
   }
   var pubItems=[];
+  document.addEventListener('click',function(e){
+    var k=e.target.closest('.mat-add .seg-mini button'); if(k){ addKind=k.dataset.k; renderMat(); return; }
+    var d=e.target.closest('.mat-del');
+    if(d){
+      if(!confirmDel(d)) return;
+      d.disabled=true;
+      google.script.run.withSuccessHandler(function(){ mat=(mat||[]).filter(function(m){ return String(m.row)!==d.dataset.row; }); loadMat(true); })
+        .withFailureHandler(function(err){ d.disabled=false; say($('#matMsg'),errText(err),false); }).deleteMaterial(token,{row:+d.dataset.row,title:d.dataset.title});
+      return;
+    }
+    var sv=e.target.closest('.ma-save'); if(!sv) return;
+    var box=sv.closest('.mat-add'), msg=box.querySelector('.ma-msg');
+    var g=function(c){ var x=box.querySelector(c); return x?x.value.trim():''; };
+    var p={stage:matStage,topic:matTopic,part:partSel.main||MAT_PARTS[0][0],title:g('.ma-title')};
+    var go=function(){
+      sv.disabled=true; say(msg, p.file?'جاري رفع الملف...':'جاري الحفظ...', true);
+      google.script.run.withSuccessHandler(function(){ sv.disabled=false; loadMat(true); })
+        .withFailureHandler(function(err){ sv.disabled=false; say(msg,errText(err),false); }).addMaterial(token,p);
+    };
+    if(addKind==='text'){ p.text=g('.ma-text'); if(!p.text) return say(msg,'اكتب الكلام الأول.',false); return go(); }
+    if(addKind==='link'){ p.url=g('.ma-url'); p.text=g('.ma-note'); if(!/^https?:\/\//i.test(p.url)) return say(msg,'حط لينك يبدأ بـ https://',false); return go(); }
+    var f=box.querySelector('.ma-file').files[0]; p.text=g('.ma-note');
+    if(!f) return say(msg,'اختار الملف الأول.',false);
+    if(f.size>25*1024*1024) return say(msg,'الملف أكبر من ٢٥ ميجا. ارفعه على Drive وحط اللينك.',false);
+    var rd=new FileReader(); rd.onload=function(){ p.file={name:f.name,type:f.type,data:String(rd.result).split(',')[1]}; go(); }; rd.readAsDataURL(f);
+  });
+  function confirmDel(d){ return d.dataset.sure==='1' ? true : (d.dataset.sure='1', d.textContent='متأكد؟', setTimeout(function(){ d.dataset.sure=''; d.textContent='×'; },3000), false); }
   document.addEventListener('click',function(e){
     var b=e.target.closest('.part-tabs button[data-part]'); if(!b) return;
     var box=b.parentNode.dataset.box; partSel[box]=b.dataset.part;
