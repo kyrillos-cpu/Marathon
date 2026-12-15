@@ -229,7 +229,7 @@ header{border-bottom:4px solid var(--accent)}
 .pv iframe[hidden],.pv-pages[hidden]{display:none}
 .pv-pages{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;display:flex;flex-direction:column;gap:8px;background:#e7e1d8}
 .pv-pg{width:100%;background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15);overflow:hidden;flex:none}
-.pv-pg canvas{display:block;width:100%;height:auto}
+.pv-pg canvas,.pv-pg img{display:block;width:100%;height:auto}
 .pv-count{margin:0;text-align:center;font-size:12.5px;font-weight:700;color:#6b5b4a}
 .pv-msg{margin:auto;text-align:center;display:grid;gap:12px;justify-items:center;color:#5a4a3a;font-weight:700}
 .pv-msg p{margin:0}
@@ -1124,7 +1124,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-15o';
+  var APP_V='2026-12-15p';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1579,8 +1579,23 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     function stopPdf(){ run++; if(io){ io.disconnect(); io=null; } if(curDoc){ try{ curDoc.destroy(); }catch(_){} curDoc=null; } pages.innerHTML=''; }
     pv.stopPdf=stopPdf;
     function failPdf(u){ pages.innerHTML='<div class="pv-msg"><p>مقدرناش نعرض الملف هنا.</p><a class="btn" href="'+esc(u)+'" target="_blank" rel="noopener">افتح الملف</a></div>'; }
+    var pgMan=null;
+    function pageMan(){ if(pgMan) return pgMan; pgMan=fetch('files/pages/index.json',{cache:'no-cache'}).then(function(r){ return r.ok?r.json():{}; }).catch(function(){ pgMan=null; return {}; }); return pgMan; }
+    function pdfName(u){ var m=String(u).match(/\/Marathon\/files\/([^/?#]+\.pdf)(?:[?#]|$)/i) || (!/^https?:/i.test(u) && String(u).match(/(?:^|\/)files\/([^/?#]+\.pdf)/i)); return m?decodeURIComponent(m[1]):''; }
     function showPdf(u){
       var my=++run; pages.innerHTML='<div class="pv-msg"><span class="pv-spin"></span><p>جاري فتح الملف...</p></div>';
+      var nm=pdfName(u);
+      pageMan().then(function(man){
+        if(my!==run) return;
+        var n=nm&&man&&man[nm];
+        if(!n) return showPdfJs(u,my);
+        var base='files/pages/'+encodeURIComponent(nm.replace(/\.pdf$/i,''))+'/', h='';
+        if(n>1) h+='<p class="pv-count">'+fmt(n)+' صفحات</p>';
+        for(var i=1;i<=n;i++) h+='<div class="pv-pg"><img src="'+base+i+'.jpg?v='+n+'" alt="صفحة '+i+'" loading="'+(i<3?'eager':'lazy')+'" decoding="async"></div>';
+        pages.innerHTML=h; pages.scrollTop=0;
+      });
+    }
+    function showPdfJs(u,my){
       loadPdfJs().then(function(lib){ return lib.getDocument({url:pdfSrc(u)}).promise; }).then(function(doc){
         if(my!==run){ doc.destroy(); return; } curDoc=doc;
         return doc.getPage(1).then(function(p1){
