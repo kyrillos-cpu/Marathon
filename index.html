@@ -1113,7 +1113,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-15n';
+  var APP_V='2026-12-15o';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1535,8 +1535,8 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   function isPdf(u){ return /\.pdf(\?|#|$)/i.test(String(u||'')); }
   var pdfjsP=null;
   function loadPdfJs(){ if(pdfjsP) return pdfjsP; pdfjsP=new Promise(function(ok,no){ if(window.pdfjsLib) return ok(window.pdfjsLib);
-      var sc=document.createElement('script'); sc.src='vendor/pdfjs/pdf.min.js';
-      sc.onload=function(){ try{ pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.js'; ok(pdfjsLib); }catch(e){ no(e); } };
+      var sc=document.createElement('script'); sc.src='vendor/pdfjs/pdf.min.js?v=3l';
+      sc.onload=function(){ try{ pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.js?v=3l'; ok(pdfjsLib); }catch(e){ no(e); } };
       sc.onerror=function(e){ pdfjsP=null; no(e); }; document.head.appendChild(sc); }); return pdfjsP; }
   function pdfSrc(u){ try{ var x=new URL(u,location.href); if(x.host==='kyrillos-cpu.github.io' && location.host==='kyrillos-cpu.github.io') return x.pathname; }catch(_){} return u; }
   function shareUrl(t,u){ if(navigator.share){ navigator.share({title:t,url:u}).catch(function(){}); } else window.open('https://wa.me/?text='+encodeURIComponent(t+'\n'+u),'_blank'); }
