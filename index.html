@@ -1112,7 +1112,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-15i';
+  var APP_V='2026-12-15j';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1472,13 +1472,13 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     ['Station 3','③','ملفات وماتريال المحطة التالتة'],['Station 4','④','ملفات وماتريال المحطة الرابعة'],['الفيديوهات','🎬','فيديوهات الموضوع']];
   var PART_ALIAS={'شرح الكرنفال':'عن الكرنفال','station 1':'Station 1','station 2':'Station 2','station 3':'Station 3','station 4':'Station 4','ستيشن 1':'Station 1','ستيشن 2':'Station 2','ستيشن 3':'Station 3','ستيشن 4':'Station 4'};
   function partOf(m){ var p=String(m.part||'').trim(); return PART_ALIAS[p]||PART_ALIAS[p.toLowerCase()]||p; }
-  var mat=null, matStage='ابتدائي', matTopic=MAT_TOPICS[0];
+  var matSnap=null, mat=null, matStage='ابتدائي', matTopic=MAT_TOPICS[0];
   try{ var ms=JSON.parse(localStorage.getItem('mar_mat_sel')||'{}'); if(ms.s) matStage=(ms.s==='ابتدائي'?ms.s:'إعدادي وثانوي'); if(ms.t && MAT_TOPICS.indexOf(ms.t)>-1) matTopic=ms.t; }catch(e){}
   function ytId(u){ var m=String(u).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/); return m?m[1]:''; }
   function kindIcon(u){ u=String(u).toLowerCase(); if(ytId(u)) return '▶️'; if(/\.pdf(\?|$)/.test(u)) return '📕'; if(/drive\.google|docs\.google/.test(u)) return '📁'; return '🔗'; }
   function renderMat(){
     document.querySelectorAll('.mat-stage button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.stage===matStage); });
-    var inStage=(mat||[]).filter(function(m){ return (/^(إعدادي|اعدادي|ثانوي)$/.test(m.stage)?'إعدادي وثانوي':m.stage)===matStage; });
+    var inStage=(mat||matSnap||[]).filter(function(m){ return (/^(إعدادي|اعدادي|ثانوي)$/.test(m.stage)?'إعدادي وثانوي':m.stage)===matStage; });
     $('#mat_topics').innerHTML=MAT_TOPICS.map(function(t){
       var n=inStage.filter(function(m){ return m.topic===t; }).length;
       return '<button type="button" data-topic="'+esc(t)+'" aria-pressed="'+(t===matTopic)+'"><span class="ti" aria-hidden="true">'+(MAT_ICON[t]||'')+'</span>'+esc(t)+'<span class="cnt">'+(n?fmt(n)+' ملف':'لسه فاضي')+'</span></button>';
@@ -1703,12 +1703,22 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     box.innerHTML='<div class="stats-head"><div><h2>'+esc(tp)+'</h2><p class="lead">منهج '+esc(st)+' · عن الكرنفال، والمحطات الأربعة، والفيديوهات</p></div></div><div id="pub_parts" style="display:grid;gap:12px"><p class="mat-empty">جاري التحميل...</p></div>'+
       '<p class="hint" style="text-align:center;margin-top:14px">من خدمة ماراثون للتوعية ضد الإدمانات · <a href="'+esc(location.origin+location.pathname)+'">موقع ماراثون</a></p>';
     var main=document.querySelector('main')||document.body; main.prepend(box);
-    google.script.run.withSuccessHandler(function(list){ pubItems=list||[]; $('#pub_parts').innerHTML=matPartsHtml(pubItems,'pub'); })
-      .withFailureHandler(function(err){ $('#pub_parts').innerHTML='<p class="mat-empty">'+esc(errText(err))+'</p>'; })
+    var shown='', show=function(list){ var k=libSig(list); if(k===shown) return; shown=k; pubItems=list; $('#pub_parts').innerHTML=matPartsHtml(pubItems,'pub'); };
+    var pick=function(all){ return (all||[]).filter(function(m){ return libStage(m.stage)===st && m.topic===tp; }); };
+    var ck='lib_pub_'+st+'_'+tp; try{ var c=JSON.parse(localStorage.getItem(ck)||'null'); if(c && c.length) show(c); }catch(_){}
+    libSnap(function(all){ var l=pick(all); if(l.length) show(l); });
+    google.script.run.withSuccessHandler(function(list){ list=list||[]; if(list.length){ show(list); try{ localStorage.setItem(ck,JSON.stringify(list)); }catch(_){} } else if(!shown) $('#pub_parts').innerHTML=matPartsHtml([],'pub'); })
+      .withFailureHandler(function(err){ if(!shown) $('#pub_parts').innerHTML='<p class="mat-empty">'+esc(errText(err))+'</p>'; })
       .getTopicMaterials(st,tp);
   })();
+  function libStage(x){ return /^(إعدادي|اعدادي|ثانوي|إعدادي وثانوي)$/.test(String(x||'').trim())?'إعدادي وثانوي':String(x||'').trim(); }
+  function libSig(l){ return JSON.stringify((l||[]).map(function(m){ return [m.stage,m.topic,m.part,m.title,m.url,m.note]; })); }
+  var snapCache=null;
+  function libSnap(cb){ if(snapCache) return cb(snapCache);
+    try{ fetch('files/library.json',{cache:'no-cache'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j&&j.items){ snapCache=j.items; cb(snapCache); } }).catch(function(){}); }catch(_){} }
   function loadMat(force){
     renderMat();
+    if(!mat && !PREVIEW) libSnap(function(all){ if(!mat){ mat=null; matSnap=all; renderMat(); } });
     if(PREVIEW || (mat && !force)) return;
     var m=$('#matMsg'); say(m,'جاري التحميل...',true); $('#mat_refresh').disabled=true;
     google.script.run.withSuccessHandler(function(list){ $('#mat_refresh').disabled=false; m.textContent=''; mat=list||[]; renderMat(); })
