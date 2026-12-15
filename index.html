@@ -1113,7 +1113,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-15p';
+  var APP_V='2026-12-15q';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1219,6 +1219,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   // stats
   var stats=null;
   var fmt=function(n){ return Number(n||0).toLocaleString('ar-EG'); };
+  var fmtEn=function(n){ return String(Number(n||0)); };
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function renderStats(s){
     stats=s;
@@ -1424,7 +1425,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     var b=document.querySelector('[data-tab="coord"]'); if(!b) return;
     var bd=b.querySelector('.tab-badge');
     if(!bd){ bd=document.createElement('span'); bd.className='tab-badge'; (b.querySelector('.ic')||b).appendChild(bd); }
-    bd.textContent=fmt(n); bd.hidden=!n;
+    bd.textContent=fmtEn(n); bd.hidden=!n;
   }
   $('#c_list').addEventListener('click',function(e){
     var t=e.target, ok=t.classList.contains('c_ok'); if(!ok && !t.classList.contains('c_no')) return;
@@ -1482,7 +1483,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     var inStage=(mat||matSnap||[]).filter(function(m){ return (/^(إعدادي|اعدادي|ثانوي)$/.test(m.stage)?'إعدادي وثانوي':m.stage)===matStage; });
     $('#mat_topics').innerHTML=MAT_TOPICS.map(function(t){
       var n=inStage.filter(function(m){ return m.topic===t; }).length;
-      return '<button type="button" data-topic="'+esc(t)+'" aria-pressed="'+(t===matTopic)+'"><span class="ti" aria-hidden="true">'+(MAT_ICON[t]||'')+'</span>'+esc(t)+'<span class="cnt">'+(n?fmt(n)+' ملف':'لسه فاضي')+'</span></button>';
+      return '<button type="button" data-topic="'+esc(t)+'" aria-pressed="'+(t===matTopic)+'"><span class="ti" aria-hidden="true">'+(MAT_ICON[t]||'')+'</span>'+esc(t)+'<span class="cnt">'+(n?fmtEn(n)+' ملف':'لسه فاضي')+'</span></button>';
     }).join('');
     var items=inStage.filter(function(m){ return m.topic===matTopic; });
     var link=libLink(matStage,matTopic);
@@ -1502,7 +1503,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     var cur=partSel[box]||MAT_PARTS[0][0];
     var tabs='<div class="part-tabs" role="tablist" data-box="'+box+'">'+MAT_PARTS.map(function(p){
       var n=items.filter(function(m){ return partOf(m)===p[0]; }).length;
-      return '<button type="button" role="tab" data-part="'+esc(p[0])+'" aria-selected="'+(p[0]===cur)+'"'+(p[0].indexOf('Station')===0?' dir="ltr"':'')+'>'+esc(p[0])+(n?'<i>'+fmt(n)+'</i>':'')+'</button>';
+      return '<button type="button" role="tab" data-part="'+esc(p[0])+'" aria-selected="'+(p[0]===cur)+'"'+(p[0].indexOf('Station')===0?' dir="ltr"':'')+'>'+esc(p[0])+(n?'<i>'+fmtEn(n)+'</i>':'')+'</button>';
     }).join('')+'</div>';
     var p=MAT_PARTS.filter(function(x){ return x[0]===cur; })[0];
     var list=items.filter(function(m){ return partOf(m)===p[0]; });
@@ -1669,7 +1670,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     var k=0;
     var tiles='<div class="gal-tiles" data-key="'+esc(key)+'">'+
       files.map(function(m,j){ var a=actOf(m.title); return tile(k++,'data-f="'+j+'"',fileLook(m),shortTitle(m.title),a,'',undefined); }).join('')+
-      groups.map(function(g){ return tile(k++,'data-g="'+esc(g)+'"',GAL_LOOK[g]||['#0284c7','#38bdf8',GAL_FILE[2]],g,'',fmt(by[g].length),g===cur); }).join('')+'</div>';
+      groups.map(function(g){ return tile(k++,'data-g="'+esc(g)+'"',GAL_LOOK[g]||['#0284c7','#38bdf8',GAL_FILE[2]],g,'',fmtEn(by[g].length),g===cur); }).join('')+'</div>';
     var content='';
     if(cur) content='<div class="gal-open"><div class="gal-list">'+by[cur].map(function(x,k){
       return '<button type="button" class="gal-card" data-gk="'+esc(key)+'" data-gi="'+k+'"><img loading="lazy" src="'+esc(x.m.url)+'" alt="'+esc(x.c)+'"><span>'+esc(x.c||'صورة')+'</span></button>';
@@ -1746,7 +1747,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   function updBkBadge(){
     var bd=$('#bk_badge'); if(!bd) return;
     var n=(bk||[]).filter(function(b){ return b.status==='مبدئي'; }).length;
-    bd.textContent=fmt(n); bd.hidden=!(n && user && user.role==='admin');
+    bd.textContent=fmtEn(n); bd.hidden=!(n && user && user.role==='admin');
   }
   var bkFetching=false;
   function prefetchBk(){
