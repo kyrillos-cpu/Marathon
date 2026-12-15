@@ -202,6 +202,25 @@ header{border-bottom:4px solid var(--accent)}
 .gal-tabs button i{font-style:normal;font-size:11px;background:var(--line);color:var(--ink,#333);border-radius:999px;padding:0 7px;min-width:18px;text-align:center}
 .gal-tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .gal-tabs button[aria-pressed="true"] i{background:rgba(255,255,255,.3);color:inherit}
+.gal-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gal-tile{position:relative;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:104px;padding:12px 8px 10px;background:var(--card,#fff);border:1.5px solid #c4b5a3;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05),0 3px 10px rgba(15,23,42,.05);cursor:pointer;color:#3a3a3a;text-align:center}
+.gal-tile.wide{grid-column:1/-1;flex-direction:row;min-height:0;padding:10px 14px;gap:12px;justify-content:flex-start}
+.gal-tile:active{transform:scale(.97)}
+.gal-tile .gt-ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(140deg,var(--c2),var(--c));box-shadow:0 4px 12px color-mix(in srgb,var(--c) 35%,transparent);flex:none}
+.gal-tile .gt-ic svg{width:36px;height:36px;display:block}
+.gal-tile b{font-size:14.5px;line-height:1.35}
+.gal-tile.wide b{flex:1;text-align:start}
+.gal-tile i{position:absolute;top:8px;inset-inline-end:8px;font-style:normal;font-size:11px;font-weight:700;min-width:20px;height:20px;line-height:20px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c)}
+.gal-tile[aria-pressed="true"]{border-color:var(--c)!important;background:color-mix(in srgb,var(--c) 9%,#fff);color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 16%,transparent),0 4px 14px rgba(15,23,42,.08)}
+.gal-open{margin-top:12px;display:grid;gap:10px}
+.gal-pick{text-align:center;color:var(--muted);font-size:13px;margin:10px 0 0}
+.pv{position:fixed;inset:0;z-index:999;background:#f3efe9;display:none;flex-direction:column}
+.pv.on{display:flex}
+.pv-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#1c1917;color:#fff}
+.pv-bar b{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-bar button,.pv-bar a{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:999px;padding:7px 12px;background:#fff;color:#222;cursor:pointer;text-decoration:none;flex:none}
+.pv-bar .pv-x{width:36px;height:36px;padding:0;font-size:18px}
+.pv iframe{flex:1;width:100%;border:0;background:#fff}
 .gal-list{display:grid;grid-template-columns:min(100%,250px);justify-content:center;gap:10px}
 .gal-card{margin:0;background:#fff;border:1.5px solid #c4b5a3;border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;padding:0;font:inherit;text-align:center;color:inherit}
 .gal-card:active{transform:scale(.97)}
@@ -1080,7 +1099,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-15g';
+  var APP_V='2026-12-15h';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1480,7 +1499,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
         '<a class="btn sm" href="'+esc(m.url)+'" target="_blank" rel="noopener">فتح</a></div>';
       return y ? head+'<div class="mat-video"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/'+y+'" title="'+esc(m.title)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' : head;
     }).join('') : (imgs.length?'':'<p class="mat-empty">لسه مفيش حاجة هنا.</p>');
-    body+=galleryHtml(imgs, box+'|'+p[0]);
+    if(imgs.length) body=galleryHtml(imgs, box+'|'+p[0], list.length?body:'', list.length===1?String(list[0].title||'الملفات'):'الملفات');
     return tabs+'<div class="mat-part"><h3><span class="ic" aria-hidden="true">'+p[1]+'</span>'+(p[0].indexOf('Station')===0?'<span dir="ltr">'+p[0]+'</span>':p[0])+'</h3><p class="hint">'+p[2]+'</p>'+body+'</div>';
   }
   function isImg(u){ return /\.(jpe?g|png|webp|gif)(\?|$)/i.test(String(u||'')); }
@@ -1490,8 +1509,33 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     lb.querySelector('.lb-cap').textContent=(x.c||'')+(lbList.length>1?'  ('+fmt(lbI+1)+' / '+fmt(lbList.length)+')':'');
     lb.querySelector('.lb-open').href=x.m.url;
     lb.querySelectorAll('.lb-nav').forEach(function(b){ b.hidden=lbList.length<2; });
-    lb.classList.add('on'); document.body.style.overflow='hidden'; }
-  function lbClose(){ $('#lb').classList.remove('on'); document.body.style.overflow=''; }
+    lb.classList.add('on'); ovOpen('lb'); }
+  var ovStack=[];
+  function ovOpen(id){ if(ovStack.indexOf(id)<0){ ovStack.push(id); try{ history.pushState({ov:id},''); }catch(_){} } document.body.style.overflow='hidden'; }
+  function ovHide(id){ var el=$('#'+id); if(el) el.classList.remove('on'); if(id==='pv'){ var f=el&&el.querySelector('iframe'); if(f) f.src='about:blank'; } ovStack=ovStack.filter(function(x){ return x!==id; }); if(!ovStack.length) document.body.style.overflow=''; }
+  function ovClose(id){ if(ovStack.indexOf(id)>-1) history.back(); else ovHide(id); }
+  window.addEventListener('popstate',function(){ var id=ovStack[ovStack.length-1]; if(id) ovHide(id); });
+  function lbClose(){ ovClose('lb'); }
+  function pvUrl(u){ var m=String(u).match(/drive\.google\.com\/file\/d\/([^/?#]+)/); if(m) return 'https://drive.google.com/file/d/'+m[1]+'/preview';
+    if(/\.pdf(\?|#|$)/i.test(u)) return 'https://docs.google.com/gview?embedded=1&url='+encodeURIComponent(u); return ''; }
+  function shareUrl(t,u){ if(navigator.share){ navigator.share({title:t,url:u}).catch(function(){}); } else window.open('https://wa.me/?text='+encodeURIComponent(t+'\n'+u),'_blank'); }
+  (function(){
+    var pv=document.createElement('div'); pv.id='pv'; pv.className='pv'; pv.setAttribute('role','dialog'); pv.setAttribute('aria-modal','true');
+    pv.innerHTML='<div class="pv-bar"><button type="button" class="pv-x" aria-label="رجوع">✕</button><b></b><button type="button" class="pv-share">📤 مشاركة</button><a class="pv-open" target="_blank" rel="noopener">🖨️ طباعة / حفظ</a></div><iframe title="عرض الملف"></iframe>';
+    document.body.appendChild(pv);
+    pv.addEventListener('click',function(e){
+      if(e.target.closest('.pv-x')) return ovClose('pv');
+      if(e.target.closest('.pv-share')) return shareUrl(pv.querySelector('b').textContent, pv.dataset.u);
+    });
+    document.addEventListener('click',function(e){
+      var a=e.target.closest('.mat-item a.btn[href]'); if(!a) return;
+      var u=a.getAttribute('href'), v=pvUrl(u); if(!v) return;
+      e.preventDefault();
+      var t=(a.closest('.mat-item').querySelector('.t b')||{}).textContent||'ملف';
+      pv.dataset.u=u; pv.querySelector('b').textContent=t; pv.querySelector('.pv-open').href=u;
+      pv.querySelector('iframe').src=v; pv.classList.add('on'); ovOpen('pv');
+    });
+  })();
   (function(){
     var lb=document.createElement('div'); lb.id='lb'; lb.className='lb'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-modal','true');
     lb.innerHTML='<button type="button" class="lb-x" aria-label="قفل">✕</button><button type="button" class="lb-nav lb-prev" aria-label="السابقة">›</button><button type="button" class="lb-nav lb-next" aria-label="التالية">‹</button>'+
@@ -1523,21 +1567,37 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     lb.addEventListener('touchend',function(e){ if(sx===null||lbList.length<2) return; var dx=e.changedTouches[0].clientX-sx; sx=null; if(Math.abs(dx)<50) return; lbI=dx>0?(lbI+1)%lbList.length:(lbI-1+lbList.length)%lbList.length; lbShow(); });
   })();
   document.addEventListener('click',function(e){ var c=e.target.closest('.gal-card'); if(!c) return; lbList=galNow[c.dataset.gk]||[]; lbI=+c.dataset.gi||0; lbShow(); });
-  function galleryHtml(imgs, key){
-    if(!imgs.length) return '';
+  var GAL_LOOK={
+    'المحطات':['#2563eb','#60a5fa','<svg viewBox="0 0 48 48"><path d="M24 6v36" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 10h14l4 4-4 4H24z" fill="#fff"/><path d="M24 22H10l-4 4 4 4h14z" fill="#fde68a"/><circle cx="24" cy="42" r="3" fill="#fff"/></svg>'],
+    'جدول الفرق':['#0d9488','#2dd4bf','<svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="30" rx="4" fill="#fff"/><path d="M6 17h36M18 9v30M30 9v30M6 25h36M6 32h36" stroke="#0d9488" stroke-width="1.8"/><rect x="18.9" y="17.9" width="10.2" height="6.2" fill="#fde047"/><rect x="30.9" y="25.9" width="10.2" height="5.2" fill="#4ade80"/><rect x="6.9" y="32.9" width="10.2" height="5.2" fill="#fb923c"/></svg>'],
+    'خط السير':['#7c3aed','#a78bfa','<svg viewBox="0 0 48 48"><path d="M12 38c0-8 24-6 24-14S14 18 14 11" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 4" stroke-linecap="round"/><circle cx="12" cy="38" r="4.5" fill="#fde68a"/><path d="M36 4c-4.4 0-8 3.4-8 7.6C28 17 36 24 36 24s8-7 8-12.4C44 7.4 40.4 4 36 4z" fill="#fff"/><circle cx="36" cy="11.5" r="3" fill="#7c3aed"/></svg>'],
+    'أعلام الفرق':['#db2777','#f472b6','<svg viewBox="0 0 48 48"><path d="M10 6v38" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M12 8c8-4 14 4 26 0v18c-12 4-18-4-26 0z" fill="#fde047"/><path d="M12 17c8-4 14 4 26 0v9c-12 4-18-4-26 0z" fill="#4ade80"/></svg>']
+  };
+  var GAL_FILE=['#d97706','#fbbf24','<svg viewBox="0 0 48 48"><rect x="10" y="6" width="28" height="36" rx="4" fill="#fff"/><rect x="17" y="3" width="14" height="7" rx="2" fill="#fde68a"/><path d="M16 18h16M16 25h16M16 32h10" stroke="#d97706" stroke-width="2.6" stroke-linecap="round"/></svg>'];
+  function galleryHtml(imgs, key, filesHtml, filesTitle){
     var groups=[], by={};
+    if(filesHtml){ groups.push('__files'); by.__files=[]; }
     imgs.forEach(function(m){ var t=String(m.title||''), i=t.indexOf(' · '), g=i>-1?t.slice(0,i):'الصور', c=i>-1?t.slice(i+3):t;
       if(!by[g]){ by[g]=[]; groups.push(g); } by[g].push({m:m,c:c}); });
-    var cur=galSel[key]; if(groups.indexOf(cur)<0) cur=groups[0];
-    galNow[key]=by[cur];
-    var chips=groups.length>1?'<div class="gal-tabs" data-key="'+esc(key)+'">'+groups.map(function(g){ return '<button type="button" data-g="'+esc(g)+'" aria-pressed="'+(g===cur)+'">'+esc(g)+'<i>'+fmt(by[g].length)+'</i></button>'; }).join('')+'</div>':'';
-    return '<div class="gal">'+chips+'<div class="gal-list">'+by[cur].map(function(x,k){
+    var cur=galSel[key]; if(groups.indexOf(cur)<0) cur=null;
+    galNow[key]=cur&&cur!=='__files'?by[cur]:[];
+    var odd=groups.length%2===1;
+    var tiles='<div class="gal-tiles" data-key="'+esc(key)+'">'+groups.map(function(g,i){
+      var L=g==='__files'?GAL_FILE:(GAL_LOOK[g]||['#0284c7','#38bdf8',GAL_FILE[2]]), name=g==='__files'?filesTitle:g;
+      var n=g==='__files'?'':'<i>'+fmt(by[g].length)+'</i>';
+      return '<button type="button" class="gal-tile'+(odd&&i===0?' wide':'')+'" data-g="'+esc(g)+'" aria-pressed="'+(g===cur)+'" style="--c:'+L[0]+';--c2:'+L[1]+'"><span class="gt-ic" aria-hidden="true">'+L[2]+'</span><b>'+esc(name)+'</b>'+n+'</button>';
+    }).join('')+'</div>';
+    var content='';
+    if(cur==='__files') content='<div class="gal-open">'+filesHtml+'</div>';
+    else if(cur) content='<div class="gal-open"><div class="gal-list">'+by[cur].map(function(x,k){
       return '<button type="button" class="gal-card" data-gk="'+esc(key)+'" data-gi="'+k+'"><img loading="lazy" src="'+esc(x.m.url)+'" alt="'+esc(x.c)+'"><span>'+esc(x.c||'صورة')+'</span></button>';
     }).join('')+'</div></div>';
+    else content='<p class="gal-pick">اختار من فوق 👆</p>';
+    return '<div class="gal">'+tiles+content+'</div>';
   }
   document.addEventListener('click',function(e){
-    var b=e.target.closest('.gal-tabs button[data-g]'); if(!b) return;
-    var key=b.parentNode.dataset.key; galSel[key]=b.dataset.g;
+    var b=e.target.closest('.gal-tiles button[data-g]'); if(!b) return;
+    var key=b.parentNode.dataset.key; galSel[key]=(galSel[key]===b.dataset.g?null:b.dataset.g);
     if(key.indexOf('pub|')===0) $('#pub_parts').innerHTML=matPartsHtml(pubItems,'pub'); else renderMat();
   });
   var pubItems=[];
