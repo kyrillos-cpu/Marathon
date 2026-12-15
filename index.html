@@ -1101,7 +1101,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-15k';
+  var APP_V='2026-12-15l';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1648,7 +1648,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     document.body.classList.add('pubview');
     var box=document.createElement('section'); box.className='stats pub-lib';
     box.innerHTML='<div class="stats-head"><div><h2>'+esc(tp)+'</h2><p class="lead">منهج '+esc(st)+' · عن الكرنفال، والمحطات الأربعة، والفيديوهات</p></div></div><div id="pub_parts" style="display:grid;gap:12px"><p class="mat-empty">جاري التحميل...</p></div>'+
-      '<p class="hint" style="text-align:center;margin-top:14px">من خدمة ماراثون للتوعية ضد الإدمانات · <a href="'+esc(location.origin+location.pathname)+'">موقع ماراثون</a></p>';
+      '<p class="hint" style="text-align:center;margin-top:14px">من خدمة ماراثون للتوعية ضد الإدمانات</p>';
     var main=document.querySelector('main')||document.body; main.prepend(box);
     var shown='', show=function(list){ var k=libSig(list); if(k===shown) return; shown=k; pubItems=list; $('#pub_parts').innerHTML=matPartsHtml(pubItems,'pub'); };
     var pick=function(all){ return (all||[]).filter(function(m){ return libStage(m.stage)===st && m.topic===tp; }); };
