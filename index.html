@@ -919,8 +919,8 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
       <button class="btn ghost sm" type="button" id="mat_refresh">تحديث</button>
     </div>
     <div class="mat-stage" role="group" aria-label="المنهج">
-      <button type="button" data-stage="ابتدائي" aria-pressed="true">منهج ابتدائي</button>
-      <button type="button" data-stage="إعدادي وثانوي" aria-pressed="false">منهج إعدادي وثانوي</button>
+      <button type="button" data-stage="ابتدائي" aria-pressed="true">ابتدائي <small>(٨–١٢ سنة)</small></button>
+      <button type="button" data-stage="إعدادي وثانوي" aria-pressed="false">إعدادي وثانوي <small>(١٣–١٨ سنة)</small></button>
     </div>
     <div class="mat-topics" id="mat_topics" role="group" aria-label="الموضوع"></div>
     <div class="share-bar" id="mat_share"></div>
@@ -1064,7 +1064,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-15b';
+  var APP_V='2026-12-15c';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
