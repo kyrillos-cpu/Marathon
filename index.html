@@ -1124,7 +1124,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-16a';
+  var APP_V='2026-12-16b';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1689,7 +1689,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     var cur=galSel[key]; if(groups.indexOf(cur)<0) cur=null;
     galNow[key]=cur?by[cur]:[];
     galFiles[key]=files;
-    var n=files.length+groups.length, mainFirst=files.length>0 && /^(محطة|نظام اليوم)/.test(String(files[0].title||'').trim());
+    var n=files.length+groups.length, mainFirst=files.length>0 && /^(شرح|محطة|نظام اليوم)/.test(String(files[0].title||'').trim());
     var wideAt={}; if(mainFirst||n%2===1) wideAt[0]=1; if(mainFirst && (n-1)%2===1 && n>1) wideAt[n-1]=1;
     var tile=function(i,attrs,L,name,sub,badge,pressed){
       return '<button type="button" class="gal-tile'+(wideAt[i]?' wide':'')+'" '+attrs+(pressed!==undefined?' aria-pressed="'+pressed+'"':'')+' style="--c:'+L[0]+';--c2:'+L[1]+'"><span class="gt-ic" aria-hidden="true">'+L[2]+'</span><span class="gt-t"><b>'+esc(name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(badge?'<i>'+badge+'</i>':'')+'</button>';
