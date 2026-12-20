@@ -1511,7 +1511,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
       return '<button type="button" role="tab" data-part="'+esc(p[0])+'" aria-selected="'+(p[0]===cur)+'"'+(p[0].indexOf('Station')===0?' dir="ltr"':'')+'>'+esc(p[0])+(n?'<i>'+fmtEn(n)+'</i>':'')+'</button>';
     }).join('')+'</div>';
     var p=MAT_PARTS.filter(function(x){ return x[0]===cur; })[0];
-    var list=items.filter(function(m){ return partOf(m)===p[0]; });
+    var list=items.filter(function(m){ return partOf(m)===p[0] && (m.url||m.title||m.note); });
     var imgs=list.filter(function(m){ return isImg(m.url); }); list=list.filter(function(m){ return !isImg(m.url); });
     var body=list.length ? list.map(function(m){
       var y=ytId(m.url);
