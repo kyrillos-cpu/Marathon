@@ -191,6 +191,10 @@ header{border-bottom:4px solid var(--accent)}
 .mat-part{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
 .mat-part h3{display:flex;align-items:center;gap:8px}
 .mat-part h3 .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--teal-soft);font-size:16px}
+.mat-admin{display:flex;gap:8px;flex-wrap:wrap}
+.mat-note{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);display:grid;gap:4px}
+.mat-note p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.mat-item .btn.sure{background:#b42318;border-color:#b42318;color:#fff}
 .mat-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
 .mat-item .t{flex:1;min-width:0}
 .mat-item .t b{display:block;overflow-wrap:anywhere}
@@ -979,6 +983,20 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
     <div class="mat-topics" id="mat_topics" role="group" aria-label="الموضوع"></div>
     <div class="share-bar" id="mat_share"></div>
     <div id="mat_parts" style="display:grid;gap:12px"></div>
+    <div class="mat-admin">
+      <button class="btn sm" type="button" id="mat_add">➕ إضافة هنا</button>
+      <button class="btn ghost sm" type="button" id="mat_del" aria-expanded="false">🗑 مسح حاجة</button>
+    </div>
+    <form id="matForm" hidden>
+      <h3>إضافة في: <span id="mat_where"></span></h3>
+      <label>العنوان<input id="mat_title" maxlength="150" placeholder="مثلاً: فيديو سوبر هيرو" autocomplete="off"></label>
+      <label>اللينك (يوتيوب أو Drive أو أي لينك)<input id="mat_url" dir="ltr" inputmode="url" maxlength="1000" placeholder="https://" autocomplete="off"></label>
+      <label>كلام أو وصف (اختياري لو فيه لينك)<textarea id="mat_text" rows="4" maxlength="4000"></textarea></label>
+      <p class="hint">لو اللينك من Drive، خليه Anyone with the link عشان يفتح عند الناس.</p>
+      <div class="mat-admin"><button class="btn sm" type="submit" id="mat_save">حفظ</button><button class="btn ghost sm" type="button" id="mat_cancel">إلغاء</button></div>
+      <div class="msg" id="matFormMsg" role="status"></div>
+    </form>
+    <div id="mat_manage" class="mat-part" hidden></div>
     <div class="msg" id="matMsg" role="status"></div>
   </section>
 
@@ -1118,7 +1136,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-20b';
+  var APP_V='2026-12-24a';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1497,7 +1515,57 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
       '<div class="sb-b"><a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(libMsg(matStage,matTopic))+'">إرسال على واتساب</a>'+
       '<button type="button" class="btn sm ghost" id="mat_copy">نسخ اللينك</button></div>';
     $('#mat_parts').innerHTML=matPartsHtml(items);
+    var part=matPart();
+    $('#mat_where').textContent=matStage+' ← '+matTopic+' ← '+part;
+    renderManage();
   }
+  // ===== إضافة ومسح في المكتبة (أدمن) =====
+  var matDel=false, matSure=0;
+  function matPart(){ return partSel.main||MAT_PARTS[0][0]; }
+  function renderManage(){
+    var box=$('#mat_manage'); box.hidden=!matDel; $('#mat_del').setAttribute('aria-expanded',matDel); if(!matDel) return;
+    var list=(mat||[]).filter(function(m){ return m.row && libStage(m.stage)===matStage && m.topic===matTopic && partOf(m)===matPart(); });
+    box.innerHTML='<h3>مسح من «'+esc(matPart())+'»</h3><p class="hint">بيتمسح من المكتبة بس. الملف أو الفيديو الأصلي بيفضل مكانه.</p>'+
+      (!mat?'<p class="mat-empty">جاري التحميل...</p>':list.length?list.map(function(m){
+        return '<div class="mat-item"><span aria-hidden="true">'+(m.url?(isImg(m.url)?'🖼️':kindIcon(m.url)):'📝')+'</span><div class="t"><b>'+esc(m.title||'بدون عنوان')+'</b></div>'+
+          '<button type="button" class="btn ghost sm'+(matSure===m.row?' sure':'')+'" data-delrow="'+m.row+'">'+(matSure===m.row?'متأكد؟ امسح':'🗑 مسح')+'</button></div>'; }).join(''):'<p class="mat-empty">مفيش حاجة هنا تتمسح.</p>');
+  }
+  function matFail(msg,btn){ return function(err){ btn.disabled=false;
+    if(isAuthErr(err)){ logout(); return; } say(msg,errText(err),false); }; }
+  $('#mat_add').onclick=function(){ var f=$('#matForm'); f.hidden=!f.hidden; $('#matFormMsg').textContent=''; if(!f.hidden){ matDel=false; renderManage(); f.scrollIntoView({block:'nearest'}); $('#mat_title').focus(); } };
+  $('#mat_cancel').onclick=function(){ $('#matForm').reset(); $('#matForm').hidden=true; };
+  $('#mat_del').onclick=function(){ matDel=!matDel; matSure=0; if(matDel) $('#matForm').hidden=true; renderManage(); if(matDel) $('#mat_manage').scrollIntoView({block:'nearest'}); };
+  $('#matForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var msg=$('#matFormMsg'), btn=$('#mat_save'), title=val('#mat_title'), url=val('#mat_url'), text=val('#mat_text');
+    if(url && !/^https?:\/\//i.test(url)) url='https://'+url;
+    if(!title) return say(msg,'اكتب العنوان الأول.',false);
+    if(!url && !text) return say(msg,'حط لينك أو اكتب كلام.',false);
+    if(url && !/^https?:\/\/[^\s\/]+\.[^\s]+$/i.test(url)) return say(msg,'اللينك ده مش مظبوط.',false);
+    if(PREVIEW) return say(msg,'ده عرض تجريبي.',false);
+    var x={stage:matStage,topic:matTopic,part:matPart(),title:title,url:url,text:text,_cid:Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
+    btn.disabled=true; say(msg,'جاري الحفظ...',true);
+    var bad=matFail(msg,btn);
+    google.script.run.withSuccessHandler(function(m){ btn.disabled=false; if(mat) mat.push(m); $('#matForm').reset(); $('#matForm').hidden=true; renderMat(); say($('#matMsg'),'اتضاف «'+m.title+'» ✓',true); })
+      .withFailureHandler(function(err){
+        if(/متسجلهوش تاني/.test(errText(err))){ btn.disabled=false; $('#matForm').reset(); $('#matForm').hidden=true; say($('#matMsg'),errText(err),true); return; }
+        bad(err); })
+      .addMaterial(token,x);
+  });
+  // المسح مش بيستنى النت: أرقام السطور ممكن تتغير لحد ما النت يرجع
+  window.OFFLINE_SKIP=(window.OFFLINE_SKIP||[]).concat('deleteMaterial');
+  $('#mat_manage').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-delrow]'); if(!b) return;
+    var row=+b.dataset.delrow, m=(mat||[]).filter(function(x){ return x.row===row; })[0]; if(!m) return;
+    if(matSure!==row){ matSure=row; renderManage(); return; }
+    var msg=$('#matMsg'); b.disabled=true; say(msg,'جاري المسح...',true);
+    google.script.run.withSuccessHandler(function(){ matSure=0;
+        mat=mat.filter(function(x){ return x!==m; }); mat.forEach(function(x){ if(x.row>row) x.row--; });
+        renderMat(); say(msg,'اتمسح «'+m.title+'» ✓',true); })
+      .withFailureHandler(function(err){ matSure=0; matFail(msg,b)(err); renderManage(); })
+      .deleteMaterial(token,{row:row,title:m.title});
+  });
+  window.addEventListener('offline-synced',function(){ if(user && user.role==='admin' && mat && !PREVIEW) loadMat(true); });
   var LIB_ST={'ابتدائي':'primary','إعدادي وثانوي':'prep'}, LIB_TP={'الأكل':'food','الميديا':'media','السجاير':'smoking','مواد خطرة':'drugs','التنمر':'bullying','العلاقات':'relations'};
   function libKey(map,v){ for(var k in map) if(map[k]===v) return k; return v; }
   function libLink(st,tp){ return 'https://kyrillos-cpu.github.io/Marathon/?lib='+(LIB_ST[st]||encodeURIComponent(st))+'&t='+(LIB_TP[tp]||encodeURIComponent(tp)); }
@@ -1512,6 +1580,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     }).join('')+'</div>';
     var p=MAT_PARTS.filter(function(x){ return x[0]===cur; })[0];
     var list=items.filter(function(m){ return partOf(m)===p[0] && (m.url||m.title||m.note); });
+    var notes=list.filter(function(m){ return !m.url; }); list=list.filter(function(m){ return m.url; });
     var imgs=list.filter(function(m){ return isImg(m.url); }); list=list.filter(function(m){ return !isImg(m.url); });
     var body=list.length ? list.map(function(m){
       var y=ytId(m.url);
@@ -1519,7 +1588,8 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
         '<a class="btn sm" href="'+esc(m.url)+'" target="_blank" rel="noopener">فتح</a></div>';
       return y ? head+'<div class="mat-video"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/'+y+'" title="'+esc(m.title)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' : head;
     }).join('') : (imgs.length?'':'<p class="mat-empty">لسه مفيش حاجة هنا.</p>');
-    if(imgs.length || list.length) body=galleryHtml(imgs, box+'|'+p[0], list);
+    if(imgs.length || list.length) body=galleryHtml(imgs, box+'|'+p[0], list); else if(notes.length) body='';
+    body=notes.map(function(m){ return '<div class="mat-note"><b>'+esc(m.title)+'</b>'+(m.note?'<p>'+esc(m.note)+'</p>':'')+'</div>'; }).join('')+body;
     return tabs+'<div class="mat-part"><h3><span class="ic" aria-hidden="true">'+p[1]+'</span>'+(p[0].indexOf('Station')===0?'<span dir="ltr">'+p[0]+'</span>':p[0])+'</h3><p class="hint">'+p[2]+'</p>'+body+'</div>';
   }
   function isImg(u){ return /\.(jpe?g|png|webp|gif)(\?|$)/i.test(String(u||'')); }
@@ -1725,8 +1795,9 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     var shown='', show=function(list){ var k=libSig(list); if(k===shown) return; shown=k; pubItems=list; $('#pub_parts').innerHTML=matPartsHtml(pubItems,'pub'); };
     var pick=function(all){ return (all||[]).filter(function(m){ return libStage(m.stage)===st && m.topic===tp; }); };
     var ck='lib_pub_'+st+'_'+tp; try{ var c=JSON.parse(localStorage.getItem(ck)||'null'); if(c && c.length) show(c); }catch(_){}
-    libSnap(function(all){ var l=pick(all); if(l.length) show(l); });
-    google.script.run.withSuccessHandler(function(list){ list=list||[]; if(list.length){ show(list); try{ localStorage.setItem(ck,JSON.stringify(list)); }catch(_){} } else if(!shown) $('#pub_parts').innerHTML=matPartsHtml([],'pub'); })
+    var gotLive=false;
+    libSnap(function(all){ var l=pick(all); if(l.length && !gotLive) show(l); });
+    google.script.run.withSuccessHandler(function(list){ list=list||[]; if(list.length){ gotLive=true; show(list); try{ localStorage.setItem(ck,JSON.stringify(list)); }catch(_){} } else { gotLive=true; shown=''; pubItems=[]; try{ localStorage.removeItem(ck); }catch(_){} $('#pub_parts').innerHTML=matPartsHtml([],'pub'); } })
       .withFailureHandler(function(err){ if(!shown) $('#pub_parts').innerHTML='<p class="mat-empty">'+esc(errText(err))+'</p>'; })
       .getTopicMaterials(st,tp);
   })();
