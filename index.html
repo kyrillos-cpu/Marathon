@@ -1453,6 +1453,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   $('#c_list').addEventListener('click',function(e){
     var t=e.target, ok=t.classList.contains('c_ok'); if(!ok && !t.classList.contains('c_no')) return;
     var c=coords[+t.dataset.i]; if(!c) return;
+    if(!confirm(ok?'تفعّل المنسق ده؟':'ترفض المنسق ده؟')) return;
     send('setCoordinatorStatus',{row:c.row,key:c.key,status:ok?'مفعّل':'مرفوض'},t,$('#coordMsg'),function(){
       say($('#coordMsg'), ok ? ('اتأكد '+c.name+'، ووصله إيميل إنه يقدر يدخل دلوقتي.') : ('اترفض طلب '+c.name+'.'), true); loadCoords();
     });
@@ -1875,6 +1876,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   $('#bk_list').addEventListener('click',function(e){
     if(!e.target.classList.contains('bk_save')) return;
     var card=e.target.closest('.bk'), msg=card.querySelector('.bk_msg'), st=card.querySelector('.bk_st').value;
+    if(!confirm('تغيّر حالة الحجز لـ «'+st+'»؟')) return;
     send('setBookingStatus',{row:card.dataset.row,key:card.dataset.key,eparchy:card.dataset.ep,status:st},e.target,msg,function(){
       (bk||[]).forEach(function(b){ if(String(b.row)===card.dataset.row && String(b.key)===card.dataset.key) b.status=st; });
       say(msg,'اتحفظ ✓',true);
@@ -1939,6 +1941,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
       var g=function(c){ var x=box.querySelector(c); return x?x.value:''; };
       if(box.querySelector('.c_t') && !g('.c_t')) return say(msg,'اكتب ميعاد التدريب.',false);
       if(box.querySelector('.c_c') && !g('.c_c')) return say(msg,'اكتب ميعاد الكرنفال.',false);
+      if(!confirm('تغيّر الميعاد؟')) return;
       send('changeBookingDate',{row:b2.row,key:b2.key,tDate:g('.c_t'),tAlt:g('.c_ta'),cDate:g('.c_c'),cAlt:g('.c_ca'),reason:g('.c_reason').trim()},t,msg,function(){
         say(msg,'اتحفظ ✓ والحجز رجع «مبدئي» لحد ما فريق ماراثون يأكده.',true);
         setTimeout(function(){ loadMine(); prefetchBk(); },1400);
@@ -1949,6 +1952,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     if(!e.target.classList.contains('x_save')) return;
     var box=e.target.closest('.miss'), msg=box.querySelector('.x_msg'), q=function(c){ return box.querySelector(c).value.trim(); };
     if(q('.x_phone') && !phoneOk(q('.x_phone'))) return say(msg,'الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.',false);
+    if(!confirm('تحفظ التعديل على بيانات الخادم؟')) return;
     send('updateServant',{row:box.dataset.row,name:box.dataset.name,phone:q('.x_phone'),church:q('.x_church'),degree:q('.x_degree'),service:q('.x_service')},
       e.target,msg,function(){ say(msg,'اتحفظ ✓',true); });
   });
