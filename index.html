@@ -285,6 +285,7 @@ header{border-bottom:4px solid var(--accent)}
 .up-t tbody tr:nth-child(odd){background:#fbf8f4}
 .up-t tbody tr:active{background:#f1e7da}
 .up-t .st{font-size:11.5px;white-space:nowrap}
+.up-late{font-style:normal;color:#b42318;font-weight:700}
 .bk.flash{box-shadow:0 0 0 3px var(--accent)!important;transition:box-shadow .3s}
 .bk-chg{margin-top:10px;padding:10px;border:1.5px dashed #c4b5a3;border-radius:12px;display:grid;gap:8px;background:#fffdf9}
 .bk-chg[hidden]{display:none}
@@ -1152,7 +1153,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-29b';
+  var APP_V='2026-12-29c';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1860,17 +1861,18 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   function renderUp(list){
     var today=isoTodayLocal(), rows=[];
     (list||[]).forEach(function(b){
-      if(b.status==='تمت الخدمة'||b.status==='اتلغى') return;
+      if(b.status!=='قيد التنسيق' && b.status!=='تم التأكيد') return;
       if(/تدريب/.test(b.type) && b.tDate) rows.push({iso:dmy2iso(b.tDate),d:b.tDate,kind:'تدريب',b:b});
       if(/كرنفال/.test(b.type) && b.cDate) rows.push({iso:dmy2iso(b.cDate),d:b.cDate,kind:'كرنفال',b:b});
     });
-    rows=rows.filter(function(r){ return r.iso && r.iso>=today; }).sort(function(a,b){ return a.iso<b.iso?-1:a.iso>b.iso?1:0; });
+    var latest={}; rows.forEach(function(r){ var k=r.b.row+'|'+r.b.key; if(r.iso && (!latest[k]||r.iso>latest[k])) latest[k]=r.iso; });
+    rows=rows.filter(function(r){ return r.iso && (r.iso>=today || latest[r.b.row+'|'+r.b.key]===r.iso); }).sort(function(a,b){ return a.iso<b.iso?-1:a.iso>b.iso?1:0; });
     var box=$('#bk_up');
     if(!rows.length){ box.innerHTML='<h3>📅 المواعيد الجاية</h3><p class="empty">مفيش مواعيد جاية.</p>'; return; }
-    box.innerHTML='<h3>📅 المواعيد الجاية <small>من الأقرب</small></h3><div class="up-scroll"><table class="up-t"><thead><tr><th>التاريخ</th><th>الإيبارشية</th><th>النوع</th><th>الحالة</th></tr></thead><tbody>'+
+    box.innerHTML='<h3>📅 المواعيد الجاية <small>قيد التنسيق وتم التأكيد · من الأقرب</small></h3><div class="up-scroll"><table class="up-t"><thead><tr><th>التاريخ</th><th>الإيبارشية</th><th>النوع</th><th>الحالة</th></tr></thead><tbody>'+
       rows.map(function(r){
         var dt=new Date(r.iso+'T12:00:00'), left=Math.round((new Date(r.iso+'T00:00:00')-new Date(today+'T00:00:00'))/864e5);
-        var when=left===0?'النهارده':left===1?'بكرة':left===2?'بعد يومين':'بعد '+left+(left<=10?' أيام':' يوم');
+        var when=left<0?'<em class="up-late">⚠️ الميعاد عدّى – حدّثه</em>':left===0?'النهارده':left===1?'بكرة':left===2?'بعد يومين':'بعد '+left+(left<=10?' أيام':' يوم');
         return '<tr data-row="'+r.b.row+'" data-key="'+esc(r.b.key)+'"><td><b>'+esc(r.d)+'</b><small>'+DAYS_AR[dt.getDay()]+' · '+when+'</small></td><td>'+esc(r.b.eparchy)+'</td><td>'+r.kind+'</td><td><span class="st '+(ST[r.b.status]||'s1')+'">'+esc(r.b.status)+'</span></td></tr>';
       }).join('')+'</tbody></table></div>';
   }
