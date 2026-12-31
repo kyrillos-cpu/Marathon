@@ -437,6 +437,16 @@ body.pubview .tabs,body.pubview #loginForm,body.pubview #userbar,body.pubview ma
 
 /* ===== المؤتمر ===== */
 .tabs button[data-tab="conf"]{--c:#b45309}
+.cf-list{display:grid;gap:10px}
+.cf-card{font:inherit;display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:#fff;border:1.5px solid #c4b5a3;border-radius:16px;padding:14px;cursor:pointer;color:inherit;box-shadow:0 3px 10px rgba(15,23,42,.05)}
+.cf-card:active{transform:scale(.98)}
+.cf-card-ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:28px;background:linear-gradient(140deg,#fbbf24,#b45309);flex:none}
+.cf-card-t{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.cf-card-t b{font-size:15.5px}
+.cf-card-t small{color:var(--muted);font-size:12.5px}
+.cf-card-go{font-size:26px;color:#b45309}
+.cf-dhead{margin:8px 0}
+.cf-dhead h3{margin:0;font-size:18px}
 .cf-hero{background:linear-gradient(135deg,#1c1917,#44403c);color:#fff;border-radius:18px;padding:16px;display:grid;gap:6px;text-align:center}
 .cf-hero h2{margin:0;font-size:20px;line-height:1.4;color:#fff}
 .cf-hero p{margin:0;opacity:.9;font-size:14px}
@@ -588,7 +598,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
     <button role="tab" data-tab="mission" aria-selected="false" class="adm" data-admin hidden><span dir="ltr">Marathon Mission</span></button>
     <button role="tab" data-tab="stats" aria-selected="false" class="adm" data-admin hidden>الإحصائيات</button>
     <button role="tab" data-tab="confirm" aria-selected="false" class="adm" data-admin hidden>تأكيد الحجوزات<span class="tab-badge" id="bk_badge" title="حجوزات مبدئية مستنية تأكيد" hidden></span></button>
-    <button role="tab" data-tab="conf" aria-selected="false" class="adm" data-admin hidden>المؤتمر</button>
+    <button role="tab" data-tab="conf" aria-selected="false" data-auth hidden>مؤتمرات</button>
     <button role="tab" data-tab="coord" aria-selected="false" class="adm" data-admin hidden>منسقين الإيبارشيات</button>
     <button role="tab" data-tab="contact" aria-selected="false" class="tab-wa"><svg class="wa-ic" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.9-1.7l-.4-.2-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-6 0-5.9 4.9-10.6 10.9-10.6S26.9 9.9 26.9 15.8 22 26.4 16 26.4zm6-7.9c-.3-.2-1.9-1-2.2-1.1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.1 1.4 3.3c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.2 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>تواصل معنا</button>
   </div>
@@ -1084,11 +1094,16 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
   <!-- مؤتمر كرنفالات ماراثون جنوب الصعيد -->
   <section data-panel="conf" class="stats" hidden>
     <div class="stats-head">
-      <div><h2 id="cf_title">مؤتمر كرنفالات ماراثون جنوب الصعيد</h2><p class="lead" id="cf_lead">تسجيل خدام الإيبارشيات ومتابعة الاشتراكات.</p></div>
+      <div><h2>مؤتمرات</h2><p class="lead">كل مؤتمرات ماراثون. دوس على أي مؤتمر تشوف التسجيل والمسجلين والاشتراكات.</p></div>
       <button class="btn ghost sm" type="button" id="cf_refresh">تحديث</button>
     </div>
-    <div class="share-bar" id="cf_share"></div>
-    <div id="cf_body"></div>
+    <div id="cf_list" class="cf-list"></div>
+    <div id="cf_detail" hidden>
+      <button type="button" class="btn ghost sm" id="cf_back">→ كل المؤتمرات</button>
+      <div class="cf-dhead"><h3 id="cf_title">مؤتمر كرنفالات ماراثون جنوب الصعيد</h3><p class="hint" id="cf_lead" style="margin:0"></p></div>
+      <div class="share-bar" id="cf_share"></div>
+      <div id="cf_body"></div>
+    </div>
     <div class="msg" id="cfMsg" role="status"></div>
   </section>
 
@@ -1205,7 +1220,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-31a';
+  var APP_V='2026-12-31b';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -2110,6 +2125,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 
   function loadConf(force){
     if(PREVIEW || !user) return;
+    renderConfList();
     var m=$('#cfMsg'); if(!confData || force) say(m,'جاري التحميل...',true);
     $('#cf_refresh').disabled=true;
     google.script.run.withSuccessHandler(function(d){
@@ -2134,7 +2150,26 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
         (canDel?'<button type="button" class="btn sm ghost cf_del" data-row="'+r.row+'" data-phone="'+esc(r.phone)+'" data-name="'+esc(r.name)+'">مسح</button>':'')+'</div>';
     }).join('')+'</div>';
   }
+  var confView='list';
+  function renderConfList(){
+    var d=confData, cfg=(d&&d.cfg)||confCfg||CF_FB, n=d?(d.regs||[]).length:null;
+    var g=cfDays(cfg), days=g.order.map(cfDay).join(' و ');
+    $('#cf_list').innerHTML='<button type="button" class="cf-card" data-conf="south">'+
+      '<span class="cf-card-ic" aria-hidden="true">🏕️</span><span class="cf-card-t"><b>'+esc(cfg.name)+'</b>'+
+      '<small>📍 '+esc(cfg.place||'')+' · 📅 '+esc(days)+'</small>'+
+      '<small>'+(n==null?'':(d.admin?fmtEn(n)+' خادم متسجل':fmtEn(n)+' خادم متسجل من '+esc(d.eparchy||'')))+(cfg.open===false?' · التسجيل اتقفل':' · التسجيل لحد '+esc(cfDay(cfg.deadline)))+'</small></span>'+
+      '<span class="cf-card-go" aria-hidden="true">‹</span></button>';
+  }
+  function showConfView(v){
+    confView=v; $('#cf_list').hidden=v!=='list'; $('#cf_detail').hidden=v==='list';
+    if(v==='list') renderConfList(); else renderConf();
+  }
+  document.addEventListener('click',function(e){
+    if(e.target.closest('.cf-card')){ showConfView('south'); window.scrollTo({top:0,behavior:'smooth'}); }
+    if(e.target.closest('#cf_back')) showConfView('list');
+  });
   function renderConf(){
+    renderConfList();
     var d=confData; if(!d) return;
     var cfg=d.cfg, fee=cfg.fee||0;
     $('#cf_title').textContent=cfg.name;
