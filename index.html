@@ -1230,7 +1230,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-31g';
+  var APP_V='2026-12-31h';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -2123,7 +2123,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   function cfCoordForm(cfg){
     var g=cfDays(cfg);
     return '<form class="cf-form cf-coform" novalidate><h3>تسجيل منسق الإيبارشية</h3>'+
-      '<p class="hint" style="margin:0">سجّل بياناتك مرة واحدة، وبعد ما فريق ماراثون يأكدك هتقدر تضيف خدام إيبارشيتك من نفس اللينك ده.</p>'+
+      '<p class="hint" style="margin:0">سجّل بياناتك مرة واحدة، وهتدخل على طول على صفحتك تضيف فيها خدام إيبارشيتك.</p>'+
       '<p class="hint" style="margin:0;color:#166534"><b>متسجل عندنا قبل كده؟</b> اختار إيبارشيتك واكتب رقم موبايلك بس، ودوس «سجّلني» هتدخل على صفحتك على طول.</p>'+
       '<label><span class="req">الإيبارشية</span><select class="co_ep"><option value="">اختار إيبارشيتك</option>'+
       g.order.map(function(k){ return '<optgroup label="'+esc(cfDay(k))+'">'+g.o[k].map(function(n){ return '<option>'+esc(n)+'</option>'; }).join('')+'</optgroup>'; }).join('')+'</select></label>'+
@@ -2197,7 +2197,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     if(p.whatsapp && !phoneOk(p.whatsapp)) return say(msg,'رقم الواتساب لازم يكون ١١ رقم ويبدأ بـ 01.',false);
     send('submitConfCoord',p,btn,msg,function(r){
       try{ localStorage.setItem('conf_ctoken',r.ctoken); }catch(_){}
-      if(r.status==='اتأكد' || r.known){ cfBox.innerHTML=cfHero(confCfg||CF_FB)+'<p class="hint" style="text-align:center">أهلاً بيك تاني، جاري فتح صفحتك...</p>'; cfLoadMe(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+      if(r.status==='اتأكد' || r.known){ cfBox.innerHTML=cfHero(confCfg||CF_FB)+'<p class="hint" style="text-align:center">'+(r.known?'أهلاً بيك تاني، ':'اتسجلت ✓ ')+'جاري فتح صفحتك...</p>'; cfLoadMe(); window.scrollTo({top:0,behavior:'smooth'}); return; }
       cfRenderMe({cfg:confCfg||CF_FB,me:{name:p.name,eparchy:p.eparchy,status:'مستني تأكيد'}});
       window.scrollTo({top:0,behavior:'smooth'});
     });

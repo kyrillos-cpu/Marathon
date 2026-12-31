@@ -259,14 +259,14 @@ function submitConfCoord(token, x) {
     if (confCoords_().some(c => normPhone_(c.phone) === phone)) throw new Error('الرقم ده متسجل قبل كده كمنسق. افتح اللينك الخاص بيك تاني.');
     confSheet_(CONF_CO).appendRow([Utilities.formatDate(new Date(), 'Africa/Cairo', 'dd/MM/yyyy HH:mm'), ep, name, "'0" + phone,
       wa ? "'" + wa : '', clean_(x.email, 120) || (appUser ? appUser.email : ''), clean_(x.church, 120), clean_(x.role, 60) || (appUser ? (appUser.role === 'admin' ? 'أدمن ماراثون' : 'منسق الإيبارشية') : ''),
-      appUser ? 'اتأكد' : 'مستني تأكيد', appUser ? 'متسجل قبل كده في الأبلكيشن' : '']);
+      'اتأكد', appUser ? 'متسجل قبل كده في الأبلكيشن' : 'سجّل من اللينك ودخل على طول']);
   } finally {
     lock.releaseLock();
   }
   if (appUser) return {ctoken: confCoordToken_(phone), status: 'اتأكد', eparchy: ep, known: true};
-  try { notifyAdmins_('منسق جديد للمؤتمر – ' + ep, 'منسق سجّل في ' + cfg.name + ' ومستني تأكيدك',
+  try { notifyAdmins_('منسق جديد للمؤتمر – ' + ep, 'منسق سجّل في ' + cfg.name + ' ودخل صفحته على طول. لو مش هو، ارفضه من تاب مؤتمرات',
     [['الإيبارشية', ep], ['الاسم', name], ['الموبايل', '0' + phone], ['الكنيسة', clean_(x.church, 120)], ['الصفة', clean_(x.role, 60)]]); } catch (e) {}
-  return {ctoken: confCoordToken_(phone), status: 'مستني تأكيد', eparchy: ep};
+  return {ctoken: confCoordToken_(phone), status: 'اتأكد', eparchy: ep};
 }
 
 /** صفحة المنسق: بياناته وحالته، ولو اتأكد: خدام إيبارشيته والفلوس */
