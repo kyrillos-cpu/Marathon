@@ -484,6 +484,16 @@ body.pubview .tabs,body.pubview #loginForm,body.pubview #userbar,body.pubview ma
 .cf-howpay .btn.wa{background:#25d366!important;color:#fff!important;text-decoration:none}
 .cf-howpay{background:#fff4ec;border:1.5px solid #f2b98c;border-radius:14px;padding:12px;display:grid;gap:4px;font-size:14px}
 body.pubview .pub-conf{display:grid;gap:12px}
+.ny{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#b91c1c,#450a0a 75%);color:#fff;transition:opacity .6s;overflow:hidden;cursor:pointer}
+.ny.out{opacity:0}.ny .snows{position:absolute;inset:0;pointer-events:none}
+.ny .snow{position:absolute;top:-20px;font-style:normal;color:#fff;font-size:16px;animation:nyFall var(--t) linear infinite;animation-delay:var(--s)}
+@keyframes nyFall{to{transform:translateY(105vh) rotate(200deg)}}
+.ny-num{position:relative;font-size:128px;font-weight:800;line-height:1;letter-spacing:2px;color:#facc15;text-shadow:0 6px 24px rgba(0,0,0,.45);animation:nyIn .9s cubic-bezier(.2,1.4,.4,1) both;direction:ltr}
+.ny-hat{position:absolute;left:-34px;top:-78px;transform:rotate(-22deg);animation:hatIn 1s .5s cubic-bezier(.2,1.4,.4,1) both}
+.ny-t{margin-top:18px;text-align:center;font-weight:800;font-size:22px;animation:nyIn .9s .4s both}.ny-t small{display:block;font-size:15px;font-weight:600;opacity:.9;margin-top:6px}
+@keyframes nyIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes hatIn{from{transform:translateY(-140px) rotate(-60deg);opacity:0}to{transform:rotate(-22deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ny .snow{display:none}}
 </style>
 <script>
 /* ==== OFFLINE SAFE SAVE (v1) ====
@@ -1220,10 +1230,10 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-31f';
+  var APP_V='2026-12-31g';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-      var m=t.match(/var APP_V='2026-12-31f']+)'/);
+      var m=t.match(/var APP_V='([^']+)'/);
       if(m && m[1]!==APP_V){ var u=new URL(location.href); u.searchParams.set('v',m[1]); location.replace(u.toString()); }
     }).catch(function(){});
   }
@@ -2407,6 +2417,18 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
       .withFailureHandler(function(err){ if(isAuthErr(err)){ token=''; try{ localStorage.removeItem('mar_tok'); }catch(e){} setUser(null); } })
       .whoAmI(token);
   }
+})();
+</script>
+<script>
+/* شاشة رأس السنة لما اللينك يتفتح (لحد 7 يناير، مرة واحدة كل فتحة) */
+(function(){
+  try{ var d0=new Date(); if(d0>new Date('2027-01-08T00:00:00')) return; if(sessionStorage.getItem('ep_ny')) return; sessionStorage.setItem('ep_ny','1'); }catch(e){}
+  var d=document.createElement('div'); d.className='ny'; var sn='';
+  for(var i=0;i<14;i++) sn+='<i class="snow" style="left:'+((i*7+3)%100)+'%;--s:'+((i*0.37)%2).toFixed(2)+'s;--t:'+(4+i%4)+'s">❄</i>';
+  d.innerHTML='<div class="snows">'+sn+'</div><div class="ny-num"><span class="ny-hat"><svg viewBox="0 0 44 40" width="120" height="110" aria-hidden="true"><path d="M6 32 C10 14 22 4 34 8 C38 10 40 16 38 22 L30 14 C24 18 20 26 18 32z" fill="#d71920"/><rect x="3" y="30" width="26" height="8" rx="4" fill="#fff"/><circle cx="38" cy="24" r="5" fill="#fff"/></svg></span>2027</div>'+
+    '<div class="ny-t">كل سنة وانتم طيبين 🎉<br><small>عيد ميلاد مجيد · سنة جديدة سعيدة</small></div>';
+  d.onclick=function(){d.remove();}; document.body.appendChild(d);
+  setTimeout(function(){d.classList.add('out');},2600); setTimeout(function(){d.remove();},3300);
 })();
 </script>
 </body>
