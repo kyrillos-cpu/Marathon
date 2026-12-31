@@ -5,7 +5,8 @@
  *  - «تسجيل المؤتمر»: الخدام المسجلين
  *  - «مدفوعات المؤتمر»: الفلوس اللي وصلت من كل إيبارشية
  */
-const CONF_SET = 'إعدادات المؤتمر', CONF_EPS = 'إيبارشيات المؤتمر', CONF_REG = 'تسجيل المؤتمر', CONF_PAY = 'مدفوعات المؤتمر';
+const CONF_SET = 'إعدادات المؤتمر', CONF_EPS = 'إيبارشيات المؤتمر', CONF_REG = 'تسجيل المؤتمر', CONF_PAY = 'مدفوعات المؤتمر', CONF_CO = 'منسقين المؤتمر';
+const CONF_CO_H = ['وقت التسجيل', 'الإيبارشية', 'الاسم', 'الموبايل', 'واتساب', 'الإيميل', 'الكنيسة', 'الصفة', 'الحالة', 'ملاحظات'];
 const CONF_DEFAULTS = [
   ['اسم المؤتمر', 'مؤتمر كرنفالات ماراثون جنوب الصعيد'],
   ['المكان', 'بيت سان مارك – قنا'],
@@ -26,7 +27,8 @@ const CONF_PAY_H = ['وقت التسجيل', 'الإيبارشية', 'المبل
 
 function confFns_() {
   return {getConfInfo: getConfInfo, submitConf: submitConf, getConference: getConference,
-    addConfPayment: addConfPayment, deleteConfReg: deleteConfReg, setConfAttend: setConfAttend};
+    addConfPayment: addConfPayment, deleteConfReg: deleteConfReg, setConfAttend: setConfAttend,
+    submitConfCoord: submitConfCoord, getConfMe: getConfMe, setConfCoordStatus: setConfCoordStatus};
 }
 
 function confSheet_(name) {
@@ -39,6 +41,7 @@ function confSheet_(name) {
   if (name === CONF_SET) rows = [['البند', 'القيمة']].concat(CONF_DEFAULTS);
   else if (name === CONF_EPS) rows = [['الإيبارشية', 'اليوم']].concat(CONF_DAYS);
   else if (name === CONF_REG) rows = [CONF_REG_H];
+  else if (name === CONF_CO) rows = [CONF_CO_H];
   else rows = [CONF_PAY_H];
   sh.getRange(1, 1, rows.length, rows[0].length).setNumberFormat('@').setValues(rows);
   sh.getRange(1, 1, 1, rows[0].length).setFontWeight('bold').setBackground('#1b2140').setFontColor('#ffffff');
@@ -91,12 +94,20 @@ function submitConf(token, x) {
   x = x || {};
   let me = null;
   if (token) { try { me = auth_(token); } catch (e) { me = null; } }
+  if (!me && x.ctoken) {
+    const co = confCoordByToken_(x.ctoken);
+    if (!co) throw new Error('اللينك بتاعك مش مظبوط. افتح اللينك اللي وصلك تاني.');
+    if (co.status !== 'اتأكد') throw new Error('لسه تسجيلك كمنسق مستني تأكيد فريق ماراثون.');
+    me = {name: co.name, role: 'confcoord', eparchy: co.eparchy};
+    x.eparchy = co.eparchy;
+  }
+  if (!me) throw new Error('التسجيل بيتم عن طريق منسق الإيبارشية.');
   const cfg = confCfg_();
   if (!confOpen_(cfg) && !(me && me.role === 'admin')) throw new Error('التسجيل في المؤتمر اتقفل.');
   const ep = clean_(x.eparchy, 80);
   const epRow = cfg.eparchies.filter(e => e.name === ep)[0];
   if (!epRow) throw new Error('اختار الإيبارشية من القايمة.');
-  if (me && me.role !== 'admin' && myEparchy_(me, ep) !== ep) throw new Error('تقدر تسجّل خدام إيبارشيتك بس.');
+  if (me.role === 'coord' && myEparchy_(me, ep) !== ep) throw new Error('تقدر تسجّل خدام إيبارشيتك بس.');
   const name = clean_(x.name, 80);
   if (name.split(/\s+/).length < 2) throw new Error('اكتب الاسم ثلاثي.');
   const phone = normPhone_(x.phone);
@@ -115,7 +126,7 @@ function submitConf(token, x) {
     const day = epRow.day ? epRow.day.split('-').reverse().join('/') : '';
     sh.appendRow([Utilities.formatDate(new Date(), 'Africa/Cairo', 'dd/MM/yyyy HH:mm'), ep, day, name, "'0" + phone,
       wa ? "'" + wa : '', church, clean_(x.service, 120), clean_(x.stage, 60), x.before ? 'أيوه' : 'لأ',
-      me ? me.name : 'اللينك العام', '']);
+      me.name + (me.role === 'confcoord' ? ' (منسق المؤتمر)' : ''), '']);
     count = data.filter(r => String(r[1]).trim() === ep).length + 1;
   } finally {
     lock.releaseLock();
@@ -146,7 +157,7 @@ function confAll_() {
 function getConference(token) {
   const me = auth_(token);
   const cfg = getConfInfo(), all = confAll_();
-  if (me.role === 'admin') return {cfg: cfg, regs: all.regs, pays: all.pays, admin: true};
+  if (me.role === 'admin') return {cfg: cfg, regs: all.regs, pays: all.pays, admin: true, coords: confCoords_().map(c => Object.assign({}, c, {link: confCoordToken_(c.phone)}))};
   const ep = me.eparchy;
   return {cfg: cfg, admin: false, eparchy: ep,
     regs: all.regs.filter(r => r.eparchy === ep), pays: all.pays.filter(p => p.eparchy === ep)};
@@ -167,7 +178,12 @@ function addConfPayment(token, x) {
 
 /** مسح خادم متسجل غلط أو مكرر: الأدمن، أو منسق نفس الإيبارشية */
 function deleteConfReg(token, x) {
-  const me = auth_(token);
+  let me;
+  if (x && x.ctoken && !token) {
+    const co = confCoordByToken_(x.ctoken);
+    if (!co || co.status !== 'اتأكد') throw new Error('اللينك بتاعك مش مظبوط.');
+    me = {role: 'confcoord', eparchy: co.eparchy};
+  } else me = auth_(token);
   const row = parseInt(x.row, 10);
   if (!(row >= 2)) throw new Error('حصلت مشكلة، اعمل تحديث للصفحة.');
   const lock = LockService.getScriptLock();
@@ -195,5 +211,74 @@ function setConfAttend(token, x) {
   if (normPhone_(r[4]) !== normPhone_(x.phone)) throw new Error('البيانات اتغيرت. اعمل تحديث للصفحة وجرب تاني.');
   sh.getRange(row, 12).setValue(x.on ? 'حضر ' + Utilities.formatDate(new Date(), 'Africa/Cairo', 'dd/MM HH:mm') : '');
   CacheService.getScriptCache().remove('conf_all');
+  return {ok: true};
+}
+
+/* ===== منسقين المؤتمر: بيسجلوا من لينك، والأدمن بيأكد، وبعدها كل منسق ليه صفحته ===== */
+function confCoordToken_(phone) { const p = normPhone_(phone); return p + '.' + sign_('confco|' + p).slice(0, 22); }
+function confCoords_() {
+  const sh = confSheet_(CONF_CO);
+  if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, CONF_CO_H.length).getValues().map((r, i) => ({
+    row: i + 2, at: String(r[0] instanceof Date ? Utilities.formatDate(r[0], 'Africa/Cairo', 'dd/MM/yyyy HH:mm') : r[0]),
+    eparchy: String(r[1]).trim(), name: String(r[2]).trim(), phone: String(r[3]).replace(/^'/, ''), whatsapp: String(r[4]).replace(/^'/, ''),
+    email: String(r[5] || ''), church: String(r[6] || ''), role: String(r[7] || ''), status: String(r[8] || 'مستني تأكيد'), note: String(r[9] || '')
+  })).filter(c => c.name);
+}
+function confCoordByToken_(t) {
+  const m = String(t || '').match(/^(\d{10})\.(.+)$/);
+  if (!m || confCoordToken_(m[1]) !== String(t)) return null;
+  return confCoords_().filter(c => normPhone_(c.phone) === m[1])[0] || null;
+}
+
+/** المنسق بيسجّل نفسه من لينك المنسقين (من غير دخول) */
+function submitConfCoord(token, x) {
+  x = x || {};
+  const cfg = confCfg_();
+  if (!confOpen_(cfg)) throw new Error('التسجيل في المؤتمر اتقفل.');
+  const ep = clean_(x.eparchy, 80);
+  if (!cfg.eparchies.some(e => e.name === ep)) throw new Error('اختار الإيبارشية من القايمة.');
+  const name = clean_(x.name, 80);
+  if (name.split(/\s+/).length < 2) throw new Error('اكتب الاسم ثلاثي.');
+  if (!phoneOk_(x.phone)) throw new Error('رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.');
+  const phone = normPhone_(x.phone);
+  const wa = clean_(x.whatsapp, 20);
+  if (wa && !phoneOk_(wa)) throw new Error('رقم الواتساب لازم يكون ١١ رقم ويبدأ بـ 01.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (confCoords_().some(c => normPhone_(c.phone) === phone)) throw new Error('الرقم ده متسجل قبل كده كمنسق. افتح اللينك الخاص بيك، أو كلّم فريق ماراثون يبعتهولك تاني.');
+    confSheet_(CONF_CO).appendRow([Utilities.formatDate(new Date(), 'Africa/Cairo', 'dd/MM/yyyy HH:mm'), ep, name, "'0" + phone,
+      wa ? "'" + wa : '', clean_(x.email, 120), clean_(x.church, 120), clean_(x.role, 60), 'مستني تأكيد', '']);
+  } finally {
+    lock.releaseLock();
+  }
+  try { notifyAdmins_('منسق جديد للمؤتمر – ' + ep, 'منسق سجّل في ' + cfg.name + ' ومستني تأكيدك',
+    [['الإيبارشية', ep], ['الاسم', name], ['الموبايل', '0' + phone], ['الكنيسة', clean_(x.church, 120)], ['الصفة', clean_(x.role, 60)]]); } catch (e) {}
+  return {ctoken: confCoordToken_(phone), status: 'مستني تأكيد', eparchy: ep};
+}
+
+/** صفحة المنسق: بياناته وحالته، ولو اتأكد: خدام إيبارشيته والفلوس */
+function getConfMe(token, x) {
+  const co = confCoordByToken_(x && x.ctoken);
+  if (!co) throw new Error('اللينك بتاعك مش مظبوط. افتح اللينك اللي وصلك تاني.');
+  const cfg = getConfInfo();
+  const out = {cfg: cfg, me: {name: co.name, eparchy: co.eparchy, status: co.status, phone: co.phone}};
+  if (co.status === 'اتأكد') {
+    const all = confAll_();
+    out.regs = all.regs.filter(r => r.eparchy === co.eparchy);
+    out.pays = all.pays.filter(p => p.eparchy === co.eparchy);
+  }
+  return out;
+}
+
+/** الأدمن بيأكد أو يرفض منسق */
+function setConfCoordStatus(token, x) {
+  auth_(token, true);
+  const status = x && x.status;
+  if (['اتأكد', 'اترفض', 'مستني تأكيد'].indexOf(status) < 0) throw new Error('الحالة مش معروفة.');
+  const c = confCoords_().filter(k => k.row === parseInt(x.row, 10) && normPhone_(k.phone) === normPhone_(x.phone))[0];
+  if (!c) throw new Error('البيانات اتغيرت. اعمل تحديث للصفحة وجرب تاني.');
+  confSheet_(CONF_CO).getRange(c.row, 9).setValue(status);
   return {ok: true};
 }

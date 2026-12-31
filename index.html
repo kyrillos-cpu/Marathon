@@ -1220,7 +1220,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-31b';
+  var APP_V='2026-12-31c';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -2041,6 +2041,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   try{ confCfg=JSON.parse(localStorage.getItem('conf_cfg_v1')||'null'); }catch(_){}
   function cfDay(iso){ if(!iso) return 'يوم لسه هيتحدد'; var d=new Date(iso+'T12:00:00'); return CF_D[d.getDay()]+' '+d.getDate()+' '+CF_M[d.getMonth()]; }
   function cfMoney(n){ return fmtEn(Math.round(n||0))+' جنيه'; }
+  function cfLinkC(t){ return location.origin+location.pathname+'?conf=1&c='+encodeURIComponent(t||''); }
   function cfLink(ep){ return location.origin+location.pathname+'?conf=1'+(ep?'&ep='+encodeURIComponent(ep):''); }
   function cfDays(cfg){ var o={}, order=[]; (cfg.eparchies||[]).forEach(function(e){ var k=e.day||''; if(!o[k]){ o[k]=[]; order.push(k); } o[k].push(e.name); }); order.sort(); return {o:o,order:order}; }
   function cfEpDay(cfg,ep){ var e=(cfg.eparchies||[]).filter(function(x){ return x.name===ep; })[0]; return e?e.day:''; }
@@ -2073,7 +2074,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     if(h) h.innerHTML=ep?'يوم المؤتمر لإيبارشية '+esc(ep)+': <b>'+esc(cfDay(cfEpDay(confCfg||CF_FB,ep)))+'</b>':'';
   });
   document.addEventListener('submit',function(e){
-    var f=e.target; if(!f.classList || !f.classList.contains('cf-form')) return;
+    var f=e.target; if(!f.classList || !f.classList.contains('cf-form') || f.classList.contains('cf-coform')) return;
     e.preventDefault();
     var g=function(c){ var x=f.querySelector(c); return x?(x.value||'').trim():''; }, msg=f.querySelector('.cf_msg'), btn=f.querySelector('button[type=submit]');
     var p={eparchy:g('.cf_ep'),name:g('.cf_name').replace(/\s+/g,' '),phone:g('.cf_phone'),whatsapp:g('.cf_wa'),church:g('.cf_church'),service:g('.cf_service'),stage:g('.cf_stage'),
@@ -2083,8 +2084,10 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     if(!phoneOk(p.phone)) return say(msg,'رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.',false);
     if(p.whatsapp && !phoneOk(p.whatsapp)) return say(msg,'رقم الواتساب لازم يكون ١١ رقم ويبدأ بـ 01.',false);
     if(!p.church) return say(msg,'اكتب الكنيسة.',false);
+    if(f.dataset.ctx==='coord') p.ctoken=cfCT();
     send('submitConf',p,btn,msg,function(r){
       var cfg=confCfg||CF_FB, day=(r&&r.day)||cfEpDay(cfg,p.eparchy);
+      if(f.dataset.ctx==='coord'){ say(msg,'اتسجل ✓ '+p.name,true); ['.cf_name','.cf_phone','.cf_wa','.cf_service'].forEach(function(c){ var x=f.querySelector(c); if(x) x.value=''; }); setTimeout(cfLoadMe,700); return; }
       if(f.dataset.ctx==='tab'){
         say(msg,'اتسجل ✓ '+p.name,true);
         ['.cf_name','.cf_phone','.cf_wa','.cf_service'].forEach(function(c){ var x=f.querySelector(c); if(x) x.value=''; });
@@ -2103,25 +2106,92 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     });
   });
 
-  // اللينك العام: ?conf=1 (ولو فيه &ep=الإيبارشية بتبقى متحددة)
+  // لينك المنسقين: ?conf=1 (ولو فيه &c=كود المنسق بيفتح صفحته على طول)
+  function cfCT(){ try{ return localStorage.getItem('conf_ctoken')||''; }catch(_){ return ''; } }
+  function cfMyLink(){ return location.origin+location.pathname+'?conf=1&c='+encodeURIComponent(cfCT()); }
+  var cfBox=null;
+  function cfCoordForm(cfg){
+    var g=cfDays(cfg);
+    return '<form class="cf-form cf-coform" novalidate><h3>تسجيل منسق الإيبارشية</h3>'+
+      '<p class="hint" style="margin:0">سجّل بياناتك مرة واحدة، وبعد ما فريق ماراثون يأكدك هتقدر تضيف خدام إيبارشيتك من نفس اللينك ده.</p>'+
+      '<label><span class="req">الإيبارشية</span><select class="co_ep"><option value="">اختار إيبارشيتك</option>'+
+      g.order.map(function(k){ return '<optgroup label="'+esc(cfDay(k))+'">'+g.o[k].map(function(n){ return '<option>'+esc(n)+'</option>'; }).join('')+'</optgroup>'; }).join('')+'</select></label>'+
+      '<label><span class="req">الاسم ثلاثي</span><input class="co_name" autocomplete="name"></label>'+
+      '<label><span class="req">الموبايل</span><input class="co_phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></label>'+
+      '<label>واتساب (لو غير رقم الموبايل)<input class="co_wa" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></label>'+
+      '<label>الإيميل (اختياري)<input class="co_email" type="email" inputmode="email"></label>'+
+      '<label><span class="req">الكنيسة</span><input class="co_church"></label>'+
+      '<label>الصفة<select class="co_role"><option value="">اختار</option><option>كاهن</option><option>أمين خدمة</option><option>منسق خدمة</option><option>خادم</option></select></label>'+
+      '<button class="btn" type="submit">سجّلني كمنسق</button><div class="msg co_msg" role="status"></div></form>';
+  }
+  function cfSaveBar(){
+    var l=cfMyLink();
+    return '<div class="share-bar"><div class="sb-t"><b>ده اللينك الخاص بيك</b><small>احفظه أو ابعته لنفسك واتساب، عشان تفتح صفحتك من أي موبايل.</small></div>'+
+      '<div class="sb-b"><a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('صفحتي كمنسق في '+((confCfg||CF_FB).name)+'\n'+l)+'">ابعته لنفسي واتساب</a></div></div>';
+  }
+  function cfRenderMe(d){
+    var cfg=d.cfg||confCfg||CF_FB, me=d.me||{}, fee=cfg.fee||0;
+    var h=cfHero(cfg);
+    if(me.status==='اترفض'){ cfBox.innerHTML=h+'<div class="cf-done" style="background:#fef2f2;border-color:#fca5a5"><b style="color:#991b1b">تسجيلك كمنسق متقبلش</b><p style="margin:0">كلّم فريق ماراثون.</p></div>'; return; }
+    if(me.status!=='اتأكد'){
+      cfBox.innerHTML=h+'<div class="cf-done"><b>أهلاً '+esc(me.name)+' 👋</b><p style="margin:0">طلبك كمنسق لإيبارشية <b>'+esc(me.eparchy)+'</b> وصل، ومستني تأكيد فريق ماراثون.</p>'+
+        '<p class="hint" style="margin:0">أول ما يتأكد، افتح نفس اللينك ده وهتلاقي صفحتك تضيف منها خدامك.</p><button type="button" class="btn ghost cf_me_ref">تحديث</button></div>'+cfSaveBar();
+      return;
+    }
+    var regs=d.regs||[], pays=d.pays||[], due=regs.length*fee, pd=pays.reduce(function(a,p){ return a+p.amount; },0), rest=Math.max(0,due-pd), wa=waNum(cfg.waNumber);
+    cfBox.innerHTML='<div class="cf-hero"><h2>'+esc(cfg.name)+'</h2><p>إيبارشية '+esc(me.eparchy)+' · المنسق: '+esc(me.name)+'</p></div>'+
+      '<div class="cf-sum"><div><b>'+fmtEn(regs.length)+'</b><small>خادم متسجل</small></div><div><b>'+esc(cfDay(cfEpDay(cfg,me.eparchy)))+'</b><small>يوم إيبارشيتك · '+esc(cfg.place||'')+'</small></div>'+
+      '<div><b>'+cfMoney(due)+'</b><small>المطلوب ('+fmtEn(fee)+' × '+fmtEn(regs.length)+')</small></div><div><b>'+cfMoney(pd)+'</b><small>اللي وصل لماراثون</small></div></div>'+
+      '<details class="mat-manage" open><summary>+ سجّل خادم</summary>'+cfForm(cfg,me.eparchy,'coord')+'</details>'+
+      '<h3 style="margin:4px 0 0">خدامك المسجلين</h3>'+cfNames(regs,true).replace(/class="btn sm ghost cf_del"/g,'class="btn sm ghost cf_del" data-co="1"')+
+      '<div class="cf-howpay"><b>إزاي تدفع؟</b>'+
+        (cfg.payNumber?'<span>حوّل المبلغ كله مرة واحدة على '+esc(cfg.payMethod||'')+' رقم <b dir="ltr">'+esc(cfg.payNumber)+'</b></span>':'<span>رقم التحويل هيتحط هنا قريب.</span>')+
+        '<span>وابعت صورة الإيصال واتساب على <b dir="ltr">'+esc(cfg.waNumber||'')+'</b> ومعاها اسم الإيبارشية.</span>'+
+        (rest>0?'<span>الباقي عليكم: <b>'+cfMoney(rest)+'</b></span>':'')+
+        (wa?'<a class="btn sm wa" style="justify-self:start" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+encodeURIComponent('إيصال اشتراك '+cfg.name+'\nإيبارشية '+me.eparchy+'\nعدد الخدام: '+regs.length+'\nالمبلغ: '+due+' جنيه')+'">إرسال الإيصال على واتساب</a>':'')+'</div>'+
+      cfSaveBar()+'<p class="hint" style="text-align:center">خدمة ماراثون · اركضوا لكي تنالوا</p>';
+  }
+  function cfLoadMe(){
+    if(!cfBox) return;
+    google.script.run.withSuccessHandler(function(d){ if(d&&d.cfg){ confCfg=d.cfg; try{ localStorage.setItem('conf_cfg_v1',JSON.stringify(d.cfg)); }catch(_){} } cfRenderMe(d||{}); })
+      .withFailureHandler(function(err){ var t=errText(err); if(/مش مظبوط/.test(t)){ try{ localStorage.removeItem('conf_ctoken'); }catch(_){} cfDrawReg(confCfg||CF_FB); } else if(!cfBox.querySelector('.cf-sum')) cfBox.innerHTML=cfHero(confCfg||CF_FB)+'<p class="mat-empty">'+esc(t)+'</p>'; })
+      .getConfMe('',{ctoken:cfCT()});
+  }
+  function cfDrawReg(cfg){
+    cfBox.innerHTML=cfHero(cfg)+(cfg.open===false?'<div class="cf-done" style="background:#fef2f2;border-color:#fca5a5"><b style="color:#991b1b">التسجيل في المؤتمر اتقفل</b></div>':cfCoordForm(cfg))+
+      '<p class="hint" style="text-align:center">خدمة ماراثون · اركضوا لكي تنالوا</p>';
+  }
   (function(){
     var q=new URLSearchParams(location.search); if(!q.has('conf')) return;
     document.body.classList.add('pubview');
-    var box=document.createElement('section'); box.className='stats pub-conf';
-    var main=document.querySelector('main')||document.body; main.prepend(box);
-    var ep0=q.get('ep')||'';
-    var draw=function(cfg){
-      if(ep0 && !cfEpDay(cfg,ep0) && !(cfg.eparchies||[]).some(function(e){ return e.name===ep0; })) ep0='';
-      box.innerHTML=cfHero(cfg)+(cfg.open===false?'<div class="cf-done" style="background:#fef2f2;border-color:#fca5a5"><b style="color:#991b1b">التسجيل في المؤتمر اتقفل</b><p style="margin:0">لو محتاج تسجّل، كلّم مسئول إيبارشيتك.</p></div>':cfForm(cfg,ep0,'pub'))+
-        '<p class="hint" style="text-align:center">خدمة ماراثون · اركضوا لكي تنالوا</p>';
-    };
-    var cfg0=confCfg||CF_FB; draw(cfg0);
-    google.script.run.withSuccessHandler(function(c){
-      if(!c) return; confCfg=c; try{ localStorage.setItem('conf_cfg_v1',JSON.stringify(c)); }catch(_){}
-      var f=box.querySelector('.cf-form'), touched=f && [].some.call(f.querySelectorAll('input:not([type=hidden]):not([type=radio])'),function(i){ return i.value; });
-      if(!touched && !box.querySelector('.cf-done:not([style])')) draw(c);
+    cfBox=document.createElement('section'); cfBox.className='stats pub-conf';
+    (document.querySelector('main')||document.body).prepend(cfBox);
+    var c=q.get('c'); if(c){ try{ localStorage.setItem('conf_ctoken',c); }catch(_){} }
+    if(cfCT()){ cfBox.innerHTML=cfHero(confCfg||CF_FB)+'<p class="hint" style="text-align:center">جاري فتح صفحتك...</p>'; cfLoadMe(); return; }
+    cfDrawReg(confCfg||CF_FB);
+    google.script.run.withSuccessHandler(function(cfg){
+      if(!cfg) return; confCfg=cfg; try{ localStorage.setItem('conf_cfg_v1',JSON.stringify(cfg)); }catch(_){}
+      var f=cfBox.querySelector('.cf-coform'), touched=f && [].some.call(f.querySelectorAll('input'),function(i){ return i.value; });
+      if(!touched && !cfCT()) cfDrawReg(cfg);
     }).withFailureHandler(function(){}).getConfInfo();
   })();
+  document.addEventListener('click',function(e){ if(e.target.closest('.cf_me_ref')) cfLoadMe(); });
+  document.addEventListener('submit',function(e){
+    var f=e.target; if(!f.classList || !f.classList.contains('cf-coform')) return;
+    e.preventDefault();
+    var g=function(c){ var x=f.querySelector(c); return x?(x.value||'').trim():''; }, msg=f.querySelector('.co_msg'), btn=f.querySelector('button[type=submit]');
+    var p={eparchy:g('.co_ep'),name:g('.co_name').replace(/\s+/g,' '),phone:g('.co_phone'),whatsapp:g('.co_wa'),email:g('.co_email'),church:g('.co_church'),role:g('.co_role')};
+    if(!p.eparchy) return say(msg,'اختار الإيبارشية.',false);
+    if(p.name.split(' ').length<2) return say(msg,'اكتب الاسم ثلاثي.',false);
+    if(!phoneOk(p.phone)) return say(msg,'رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.',false);
+    if(p.whatsapp && !phoneOk(p.whatsapp)) return say(msg,'رقم الواتساب لازم يكون ١١ رقم ويبدأ بـ 01.',false);
+    if(!p.church) return say(msg,'اكتب الكنيسة.',false);
+    send('submitConfCoord',p,btn,msg,function(r){
+      try{ localStorage.setItem('conf_ctoken',r.ctoken); }catch(_){}
+      cfRenderMe({cfg:confCfg||CF_FB,me:{name:p.name,eparchy:p.eparchy,status:'مستني تأكيد'}});
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
 
   function loadConf(force){
     if(PREVIEW || !user) return;
@@ -2174,10 +2244,10 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     var cfg=d.cfg, fee=cfg.fee||0;
     $('#cf_title').textContent=cfg.name;
     $('#cf_lead').textContent='📍 '+(cfg.place||'')+(cfg.deadline?' · آخر يوم للتسجيل '+cfDay(cfg.deadline):'')+(cfg.open?'':' · التسجيل اتقفل');
-    var shareEp=d.admin?'':(d.eparchy||''), link=cfLink(shareEp);
-    $('#cf_share').innerHTML='<div class="sb-t"><b>لينك التسجيل'+(shareEp?' لخدام '+esc(shareEp):'')+'</b><small>ابعته للخدام، وكل خادم يسجّل نفسه من غير دخول.</small></div>'+
+    var shareEp=d.admin?'':(d.eparchy||''), link=d.admin?cfLink(''):cfLink(shareEp);
+    $('#cf_share').innerHTML=(d.admin?'<div class="sb-t"><b>لينك منسقين الإيبارشيات</b><small>ابعته على الجروبات: كل منسق يسجّل نفسه، وإنت تأكده من هنا، وبعدها يضيف خدامه من صفحته.</small></div>':'<div class="sb-t"><b>لينك التسجيل لخدام '+esc(shareEp)+'</b><small>ابعته للخدام.</small></div>')+
       '<input class="sb-l" readonly dir="ltr" value="'+esc(link)+'" onclick="this.select()">'+
-      '<div class="sb-b"><a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('التسجيل في '+cfg.name+'\n'+link)+'">إرسال على واتساب</a>'+
+      '<div class="sb-b"><a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent((d.admin?'تسجيل منسقي الإيبارشيات في ':'التسجيل في ')+cfg.name+'\n'+link)+'">إرسال على واتساب</a>'+
       '<button type="button" class="btn sm ghost" id="cf_copy">نسخ اللينك</button></div>';
     var by={}, paid={};
     (d.regs||[]).forEach(function(r){ (by[r.eparchy]=by[r.eparchy]||[]).push(r); });
@@ -2212,7 +2282,14 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
         return h;
       }).join('');
     }).join('');
-    $('#cf_body').innerHTML='<div class="cf-sum"><div><b>'+fmtEn(tot)+'</b><small>خادم متسجل</small></div><div><b>'+cfMoney(totDue)+'</b><small>المطلوب</small></div>'+
+    var cos=d.coords||[], pend=cos.filter(function(c){ return c.status!=='اتأكد' && c.status!=='اترفض'; }), ok=cos.filter(function(c){ return c.status==='اتأكد'; });
+    var coLine=function(c,act){ var w=waNum(c.whatsapp||c.phone), lnk=cfLinkC(c.link);
+      return '<div class="cf-name"><div><b>'+esc(c.name)+'</b><small>'+esc(c.eparchy)+' · '+esc(c.church)+(c.role?' · '+esc(c.role):'')+' · '+esc(c.phone)+'</small></div>'+
+        (act?'<button type="button" class="btn sm cfc_st" data-st="اتأكد" data-row="'+c.row+'" data-phone="'+esc(c.phone)+'" data-name="'+esc(c.name)+'">تأكيد</button><button type="button" class="btn sm ghost cfc_st" data-st="اترفض" data-row="'+c.row+'" data-phone="'+esc(c.phone)+'" data-name="'+esc(c.name)+'">رفض</button>':
+          (w?'<a class="btn sm wa" style="background:#25d366;color:#fff;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+encodeURIComponent('أهلاً '+c.name+'، اتأكد تسجيلك كمنسق لإيبارشية '+c.eparchy+' في '+cfg.name+'. ده اللينك الخاص بيك تضيف منه خدامك:\n'+lnk)+'">ابعتله لينكه</a>':''))+'</div>'; };
+    var coHtml='<h3 style="margin:10px 0 4px">المنسقين'+(pend.length?' <span class="cf-st no">'+fmtEn(pend.length)+' مستني تأكيد</span>':'')+'</h3>'+
+      (cos.length?'<div class="cf-names">'+pend.map(function(c){ return coLine(c,true); }).join('')+ok.map(function(c){ return coLine(c,false); }).join('')+'</div>':'<p class="empty">لسه مفيش منسقين سجلوا من اللينك.</p>');
+    $('#cf_body').innerHTML=coHtml+'<div class="cf-sum"><div><b>'+fmtEn(tot)+'</b><small>خادم متسجل</small></div><div><b>'+cfMoney(totDue)+'</b><small>المطلوب</small></div>'+
       '<div><b>'+cfMoney(totPaid)+'</b><small>اللي وصل</small></div><div><b>'+cfMoney(Math.max(0,totDue-totPaid))+'</b><small>الباقي</small></div></div>'+
       (cfg.payNumber?'':'<p class="hint warn">رقم التحويل لسه مش متحدد. اكتبه في شيت «إعدادات المؤتمر» وهيظهر للمنسقين.</p>')+
       '<p class="hint" style="margin:8px 0 4px">دوس على أي إيبارشية تشوف أسماء خدامها وتسجّل الفلوس اللي وصلت منها.</p>'+
@@ -2227,7 +2304,14 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     if(tr){ confOpenEp=confOpenEp===tr.dataset.ep?'':tr.dataset.ep; renderConf(); return; }
     if(t.classList.contains('cf_del')){
       if(!confirm('تمسح «'+t.dataset.name+'» من المسجلين في المؤتمر؟')) return;
+      if(t.dataset.co){ var tk=token; token=''; send('deleteConfReg',{row:t.dataset.row,phone:t.dataset.phone,ctoken:cfCT()},t,document.createElement('div'),function(){ cfLoadMe(); }); token=tk; return; }
       send('deleteConfReg',{row:t.dataset.row,phone:t.dataset.phone},t,$('#cfMsg'),function(){ say($('#cfMsg'),'اتمسح ✓',true); loadConf(true); });
+      return;
+    }
+    if(t.classList.contains('cfc_st')){
+      var st=t.dataset.st, nm=t.dataset.name;
+      if(!confirm((st==='اتأكد'?'تأكد ':'ترفض ')+'«'+nm+'» كمنسق للمؤتمر؟')) return;
+      send('setConfCoordStatus',{row:t.dataset.row,phone:t.dataset.phone,status:st},t,$('#cfMsg'),function(){ say($('#cfMsg'),'اتحفظ ✓',true); loadConf(true); });
       return;
     }
     if(t.classList.contains('cfp_save')){
