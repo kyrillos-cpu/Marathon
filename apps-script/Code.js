@@ -143,7 +143,8 @@ function apiFns_() {
     submitCoordinator: submitCoordinator, getCoordinators: getCoordinators, getMyEparchy: getMyEparchy, updateServant: updateServant,
     getMaterials: getMaterials, getBookings: getBookings, setBookingStatus: setBookingStatus,
     changeBookingDate: changeBookingDate, registerCoordinator: registerCoordinator, setCoordinatorStatus: setCoordinatorStatus,
-    getTopicMaterials: getTopicMaterials, addMaterial: addMaterial, deleteMaterial: deleteMaterial};
+    getTopicMaterials: getTopicMaterials, addMaterial: addMaterial, deleteMaterial: deleteMaterial,
+    ...(typeof confFns_ === 'function' ? confFns_() : {})};
 }
 
 function doPost(e) {

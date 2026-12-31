@@ -40,9 +40,16 @@ jobs:
           git add -A apps-script
           git commit -m "apps-script: الكود الحالي من جوجل" && git push || echo "مفيش تغيير"
       - name: push + deploy
-        if: hashFiles('apps-script/PULL') == '' && hashFiles('apps-script/Code.gs') != ''
+        if: hashFiles('apps-script/PULL') == '' && hashFiles('apps-script/Code.js') != ''
         run: |
           cd apps-script
           clasp push -f
           clasp deploy -i "$DEPLOYMENT_ID" -d "github $(date -u +%F' '%H:%M) ${GITHUB_SHA::7}"
           echo "✓ اترفع على نفس اللينك"
+      - name: تجربة اللينك وكتابة النتيجة
+        if: always() && hashFiles('apps-script/PULL') == ''
+        run: |
+          R=$(curl -sL -m 60 -H 'Content-Type: text/plain' -d '{"fn":"getConfInfo","args":[]}' "https://script.google.com/macros/s/$DEPLOYMENT_ID/exec" | head -c 300)
+          printf '%s\n%s\n%s\n' "$(date -u +%FT%TZ) ${GITHUB_SHA::7} ${{ job.status }}" "getConfInfo:" "$R" > apps-script/DEPLOY_STATUS.txt
+          git config user.name "apps-script-bot"; git config user.email "actions@users.noreply.github.com"
+          git add apps-script/DEPLOY_STATUS.txt && git commit -qm "apps-script: نتيجة الرفع" && git push || true
