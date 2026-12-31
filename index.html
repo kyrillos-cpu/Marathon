@@ -434,6 +434,46 @@ body.pubview .tabs,body.pubview #loginForm,body.pubview #userbar,body.pubview ma
 .tabs button .sn{position:static!important;order:2;display:inline-block!important;width:auto!important;height:auto!important;margin:0!important;padding:2px 9px!important;border-radius:99px!important;border:0!important;font-size:11px!important;font-weight:800;line-height:1.5!important;font-family:var(--body)!important;background:color-mix(in srgb,var(--c,var(--accent)) 13%,#fff)!important;color:var(--c,var(--accent))!important;white-space:nowrap}
 .tabs button .ic{order:-1}
 .tabs button[aria-selected="true"] .sn{background:var(--c,var(--accent))!important;color:#fff!important}
+
+/* ===== المؤتمر ===== */
+.tabs button[data-tab="conf"]{--c:#b45309}
+.cf-hero{background:linear-gradient(135deg,#1c1917,#44403c);color:#fff;border-radius:18px;padding:16px;display:grid;gap:6px;text-align:center}
+.cf-hero h2{margin:0;font-size:20px;line-height:1.4;color:#fff}
+.cf-hero p{margin:0;opacity:.9;font-size:14px}
+.cf-days{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cf-day{background:#fff;border:1.5px solid #c4b5a3;border-radius:14px;padding:10px;font-size:13px}
+.cf-day b{display:block;color:#b45309;font-size:14px;margin-bottom:4px}
+.cf-fee{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff4ec;border:1.5px solid #f2b98c;border-radius:14px;padding:10px;font-weight:700}
+.cf-fee big{font-size:22px;color:#b45309}
+.cf-form{display:grid;gap:10px;background:#fff;border:1.5px solid #c4b5a3;border-radius:16px;padding:14px}
+.cf-form h3{margin:0;font-size:16px}
+.cf-yn{display:flex;gap:8px}
+.cf-yn label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid #c4b5a3;border-radius:12px;padding:9px;cursor:pointer;font-weight:700}
+.cf-yn input{width:auto;margin:0}
+.cf-done{background:#ecfdf3;border:1.5px solid #86efac;border-radius:16px;padding:16px;text-align:center;display:grid;gap:8px}
+.cf-done b{font-size:18px;color:#166534}
+.cf-sum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cf-sum div{background:#fff;border:1.5px solid #c4b5a3;border-radius:14px;padding:10px;text-align:center}
+.cf-sum b{display:block;font-size:22px}
+.cf-sum small{color:var(--muted);font-size:12px}
+.cf-t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden}
+.cf-t th{background:#efe7dc;text-align:start;padding:7px 8px;font-size:12.5px}
+.cf-t td{padding:8px;border-top:1px solid var(--line)}
+.cf-t tr.cf-ep{cursor:pointer}
+.cf-t tr.cf-ep:active{background:#f1e7da}
+.cf-t .dayh td{background:#fff4ec;font-weight:800;color:#b45309}
+.cf-st{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.cf-st.ok{background:#dcfce7;color:#166534}.cf-st.part{background:#fef3c7;color:#92400e}.cf-st.no{background:#fee2e2;color:#991b1b}.cf-st.zero{background:#f1f5f9;color:#64748b}
+.cf-det td{background:#fffdf9}
+.cf-names{display:grid;gap:6px;margin:6px 0}
+.cf-name{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:#fff}
+.cf-name div{flex:1;min-width:0}
+.cf-name small{display:block;color:var(--muted);font-size:11.5px}
+.cf-pay{display:grid;gap:8px;border:1.5px dashed #c4b5a3;border-radius:12px;padding:10px;margin-top:8px}
+.cf-pay .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cf-howpay .btn.wa{background:#25d366!important;color:#fff!important;text-decoration:none}
+.cf-howpay{background:#fff4ec;border:1.5px solid #f2b98c;border-radius:14px;padding:12px;display:grid;gap:4px;font-size:14px}
+body.pubview .pub-conf{display:grid;gap:12px}
 </style>
 <script>
 /* ==== OFFLINE SAFE SAVE (v1) ====
@@ -548,6 +588,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
     <button role="tab" data-tab="mission" aria-selected="false" class="adm" data-admin hidden><span dir="ltr">Marathon Mission</span></button>
     <button role="tab" data-tab="stats" aria-selected="false" class="adm" data-admin hidden>الإحصائيات</button>
     <button role="tab" data-tab="confirm" aria-selected="false" class="adm" data-admin hidden>تأكيد الحجوزات<span class="tab-badge" id="bk_badge" title="حجوزات مبدئية مستنية تأكيد" hidden></span></button>
+    <button role="tab" data-tab="conf" aria-selected="false" class="adm" data-admin hidden>المؤتمر</button>
     <button role="tab" data-tab="coord" aria-selected="false" class="adm" data-admin hidden>منسقين الإيبارشيات</button>
     <button role="tab" data-tab="contact" aria-selected="false" class="tab-wa"><svg class="wa-ic" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.9-1.7l-.4-.2-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-6 0-5.9 4.9-10.6 10.9-10.6S26.9 9.9 26.9 15.8 22 26.4 16 26.4zm6-7.9c-.3-.2-1.9-1-2.2-1.1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.1 1.4 3.3c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.2 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>تواصل معنا</button>
   </div>
@@ -1040,6 +1081,17 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
     <div class="msg" id="mineMsg" role="status"></div>
   </section>
 
+  <!-- مؤتمر كرنفالات ماراثون جنوب الصعيد -->
+  <section data-panel="conf" class="stats" hidden>
+    <div class="stats-head">
+      <div><h2 id="cf_title">مؤتمر كرنفالات ماراثون جنوب الصعيد</h2><p class="lead" id="cf_lead">تسجيل خدام الإيبارشيات ومتابعة الاشتراكات.</p></div>
+      <button class="btn ghost sm" type="button" id="cf_refresh">تحديث</button>
+    </div>
+    <div class="share-bar" id="cf_share"></div>
+    <div id="cf_body"></div>
+    <div class="msg" id="cfMsg" role="status"></div>
+  </section>
+
   <!-- CONFIRM BOOKINGS (admin) -->
   <section data-panel="confirm" class="stats" hidden>
     <div class="stats-head">
@@ -1153,7 +1205,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-29c';
+  var APP_V='2026-12-31a';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1176,7 +1228,8 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
       stats:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
       confirm:'<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>',
       join:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
-      coord:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>'};
+      coord:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>',
+      conf:'<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01"/><path d="M15 10h.01"/>'};
     document.querySelectorAll('.tabs button[data-tab]').forEach(function(b){
       var k=b.dataset.tab; if(!I[k]) return;
       var sn=b.querySelector('.sn'), bd=b.querySelector('.tab-badge');
@@ -1211,6 +1264,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     if(name==='mine') loadMine();
     if(name==='files') loadMat();
     if(name==='confirm') loadBk();
+    if(name==='conf') loadConf();
     if(name==='mission'){ var a=!!(user && user.role==='admin'); $('#missInfo').hidden=a; $('#missForm').hidden=!a; }
   }
   document.querySelectorAll('[data-tab]').forEach(function(b){ b.onclick=function(){ openTab(b.dataset.tab); }; });
@@ -1961,6 +2015,192 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
       say(msg,'اتحفظ ✓',true);
       setTimeout(renderBk,1200);
     });
+  });
+
+  // ===== مؤتمر كرنفالات ماراثون جنوب الصعيد =====
+  var CF_FB={name:'مؤتمر كرنفالات ماراثون جنوب الصعيد',place:'بيت سان مارك – قنا',fee:250,deadline:'2027-01-15',payMethod:'',payNumber:'',waNumber:'01274550707',open:true,
+    eparchies:[['طما','2027-01-29'],['طهطا','2027-01-29'],['سوهاج','2027-01-29'],['أخميم','2027-01-29'],['جرجا','2027-01-29'],['البلينا غرب وشرق','2027-01-29'],['نجع حمادى','2027-01-29'],
+      ['دشنا','2027-01-30'],['قنا','2027-01-30'],['نقادة','2027-01-30'],['البحر الأحمر','2027-01-30'],['الأقصر','2027-01-30'],['اسنا','2027-01-30'],['اسوان','2027-01-30']].map(function(x){ return {name:x[0],day:x[1]}; })};
+  var CF_D=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'], CF_M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var confCfg=null, confData=null, confOpenEp='';
+  try{ confCfg=JSON.parse(localStorage.getItem('conf_cfg_v1')||'null'); }catch(_){}
+  function cfDay(iso){ if(!iso) return 'يوم لسه هيتحدد'; var d=new Date(iso+'T12:00:00'); return CF_D[d.getDay()]+' '+d.getDate()+' '+CF_M[d.getMonth()]; }
+  function cfMoney(n){ return fmtEn(Math.round(n||0))+' جنيه'; }
+  function cfLink(ep){ return location.origin+location.pathname+'?conf=1'+(ep?'&ep='+encodeURIComponent(ep):''); }
+  function cfDays(cfg){ var o={}, order=[]; (cfg.eparchies||[]).forEach(function(e){ var k=e.day||''; if(!o[k]){ o[k]=[]; order.push(k); } o[k].push(e.name); }); order.sort(); return {o:o,order:order}; }
+  function cfEpDay(cfg,ep){ var e=(cfg.eparchies||[]).filter(function(x){ return x.name===ep; })[0]; return e?e.day:''; }
+  function cfHero(cfg){
+    var g=cfDays(cfg);
+    return '<div class="cf-hero"><h2>'+esc(cfg.name)+'</h2><p>📍 '+esc(cfg.place||'')+'</p></div>'+
+      '<div class="cf-days">'+g.order.map(function(k){ return '<div class="cf-day"><b>📅 '+esc(cfDay(k))+'</b>'+g.o[k].map(esc).join('، ')+'</div>'; }).join('')+'</div>'+
+      '<div class="cf-fee">الاشتراك <big>'+fmtEn(cfg.fee)+'</big> جنيه للخادم</div>'+
+      '<p class="hint" style="text-align:center;margin:0">الاشتراك بيتدفع مرة واحدة عن كل الإيبارشية من خلال مسئول الإيبارشية.'+(cfg.deadline?'<br>آخر يوم للتسجيل: <b>'+esc(cfDay(cfg.deadline))+'</b>':'')+'</p>';
+  }
+  var cfN=0;
+  function cfForm(cfg, fixedEp, ctx){
+    var g=cfDays(cfg), id='cf'+(++cfN);
+    var epSel=fixedEp?'<input type="hidden" class="cf_ep" value="'+esc(fixedEp)+'"><p class="hint" style="margin:0">الإيبارشية: <b>'+esc(fixedEp)+'</b> · يوم المؤتمر: <b>'+esc(cfDay(cfEpDay(cfg,fixedEp)))+'</b></p>':
+      '<label><span class="req">الإيبارشية</span><select class="cf_ep"><option value="">اختار إيبارشيتك</option>'+
+      g.order.map(function(k){ return '<optgroup label="'+esc(cfDay(k))+'">'+g.o[k].map(function(n){ return '<option>'+esc(n)+'</option>'; }).join('')+'</optgroup>'; }).join('')+'</select></label><p class="hint cf_epday" style="margin:0"></p>';
+    return '<form class="cf-form" data-ctx="'+esc(ctx||'')+'" novalidate><h3>بيانات الخادم</h3>'+epSel+
+      '<label><span class="req">الاسم ثلاثي</span><input class="cf_name" autocomplete="name"></label>'+
+      '<label><span class="req">الموبايل</span><input class="cf_phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></label>'+
+      '<label>واتساب (لو غير رقم الموبايل)<input class="cf_wa" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></label>'+
+      '<label><span class="req">الكنيسة</span><input class="cf_church"></label>'+
+      '<label>الخدمة الحالية<input class="cf_service" placeholder="مثلاً: مدارس أحد"></label>'+
+      '<label>المرحلة اللي بتخدمها<select class="cf_stage"><option value="">اختار</option><option>حضانة</option><option>ابتدائي</option><option>إعدادي</option><option>ثانوي</option><option>جامعة وخريجين</option><option>أكتر من مرحلة</option></select></label>'+
+      '<div><span>حضرت تدريب ماراثون قبل كده؟</span><div class="cf-yn"><label><input type="radio" name="'+id+'_b" value="1"> أيوه</label><label><input type="radio" name="'+id+'_b" value="0" checked> لأ</label></div></div>'+
+      '<button class="btn" type="submit">سجّل في المؤتمر</button><div class="msg cf_msg" role="status"></div></form>';
+  }
+  document.addEventListener('change',function(e){
+    if(!e.target.classList.contains('cf_ep') || e.target.tagName!=='SELECT') return;
+    var f=e.target.closest('.cf-form'), h=f.querySelector('.cf_epday'), ep=e.target.value;
+    if(h) h.innerHTML=ep?'يوم المؤتمر لإيبارشية '+esc(ep)+': <b>'+esc(cfDay(cfEpDay(confCfg||CF_FB,ep)))+'</b>':'';
+  });
+  document.addEventListener('submit',function(e){
+    var f=e.target; if(!f.classList || !f.classList.contains('cf-form')) return;
+    e.preventDefault();
+    var g=function(c){ var x=f.querySelector(c); return x?(x.value||'').trim():''; }, msg=f.querySelector('.cf_msg'), btn=f.querySelector('button[type=submit]');
+    var p={eparchy:g('.cf_ep'),name:g('.cf_name').replace(/\s+/g,' '),phone:g('.cf_phone'),whatsapp:g('.cf_wa'),church:g('.cf_church'),service:g('.cf_service'),stage:g('.cf_stage'),
+      before:(f.querySelector('input[type=radio]:checked')||{}).value==='1'};
+    if(!p.eparchy) return say(msg,'اختار الإيبارشية.',false);
+    if(p.name.split(' ').length<2) return say(msg,'اكتب الاسم ثلاثي.',false);
+    if(!phoneOk(p.phone)) return say(msg,'رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.',false);
+    if(p.whatsapp && !phoneOk(p.whatsapp)) return say(msg,'رقم الواتساب لازم يكون ١١ رقم ويبدأ بـ 01.',false);
+    if(!p.church) return say(msg,'اكتب الكنيسة.',false);
+    send('submitConf',p,btn,msg,function(r){
+      var cfg=confCfg||CF_FB, day=(r&&r.day)||cfEpDay(cfg,p.eparchy);
+      if(f.dataset.ctx==='tab'){
+        say(msg,'اتسجل ✓ '+p.name,true);
+        ['.cf_name','.cf_phone','.cf_wa','.cf_service'].forEach(function(c){ var x=f.querySelector(c); if(x) x.value=''; });
+        setTimeout(function(){ loadConf(true); },900); return;
+      }
+      var done=document.createElement('div'); done.className='cf-done';
+      done.innerHTML='<b>اتسجلت في المؤتمر ✓</b><p style="margin:0">'+esc(p.name)+' – إيبارشية '+esc(p.eparchy)+'</p>'+
+        '<p style="margin:0">ميعادك: <b>'+esc(cfDay(day))+'</b> في '+esc(cfg.place||'')+'</p>'+
+        '<p class="hint" style="margin:0">الاشتراك '+fmtEn(cfg.fee)+' جنيه، وبيتدفع من خلال مسئول إيبارشيتك.</p>'+
+        '<button type="button" class="btn ghost cf_again">سجّل خادم تاني من نفس الإيبارشية</button>';
+      f.hidden=true; f.after(done); done.scrollIntoView({behavior:'smooth',block:'center'});
+      done.querySelector('.cf_again').onclick=function(){
+        ['.cf_name','.cf_phone','.cf_wa','.cf_service'].forEach(function(c){ var x=f.querySelector(c); if(x) x.value=''; });
+        msg.textContent=''; done.remove(); f.hidden=false; f.querySelector('.cf_name').focus();
+      };
+    });
+  });
+
+  // اللينك العام: ?conf=1 (ولو فيه &ep=الإيبارشية بتبقى متحددة)
+  (function(){
+    var q=new URLSearchParams(location.search); if(!q.has('conf')) return;
+    document.body.classList.add('pubview');
+    var box=document.createElement('section'); box.className='stats pub-conf';
+    var main=document.querySelector('main')||document.body; main.prepend(box);
+    var ep0=q.get('ep')||'';
+    var draw=function(cfg){
+      if(ep0 && !cfEpDay(cfg,ep0) && !(cfg.eparchies||[]).some(function(e){ return e.name===ep0; })) ep0='';
+      box.innerHTML=cfHero(cfg)+(cfg.open===false?'<div class="cf-done" style="background:#fef2f2;border-color:#fca5a5"><b style="color:#991b1b">التسجيل في المؤتمر اتقفل</b><p style="margin:0">لو محتاج تسجّل، كلّم مسئول إيبارشيتك.</p></div>':cfForm(cfg,ep0,'pub'))+
+        '<p class="hint" style="text-align:center">خدمة ماراثون · اركضوا لكي تنالوا</p>';
+    };
+    var cfg0=confCfg||CF_FB; draw(cfg0);
+    google.script.run.withSuccessHandler(function(c){
+      if(!c) return; confCfg=c; try{ localStorage.setItem('conf_cfg_v1',JSON.stringify(c)); }catch(_){}
+      var f=box.querySelector('.cf-form'), touched=f && [].some.call(f.querySelectorAll('input:not([type=hidden]):not([type=radio])'),function(i){ return i.value; });
+      if(!touched && !box.querySelector('.cf-done:not([style])')) draw(c);
+    }).withFailureHandler(function(){}).getConfInfo();
+  })();
+
+  function loadConf(force){
+    if(PREVIEW || !user) return;
+    var m=$('#cfMsg'); if(!confData || force) say(m,'جاري التحميل...',true);
+    $('#cf_refresh').disabled=true;
+    google.script.run.withSuccessHandler(function(d){
+      $('#cf_refresh').disabled=false; m.textContent=''; confData=d; confCfg=d.cfg;
+      try{ localStorage.setItem('conf_cfg_v1',JSON.stringify(d.cfg)); }catch(_){}
+      renderConf();
+    }).withFailureHandler(function(err){ $('#cf_refresh').disabled=false; if(isAuthErr(err)){ logout(); return; } say(m,errText(err),false); })
+      .getConference(token);
+  }
+  $('#cf_refresh').onclick=function(){ loadConf(true); };
+  function cfStat(due,paid,n){
+    if(!n) return '<span class="cf-st zero">مفيش مسجلين</span>';
+    if(paid>=due) return '<span class="cf-st ok">دفع كله</span>';
+    if(paid>0) return '<span class="cf-st part">دفع جزء</span>';
+    return '<span class="cf-st no">لسه مدفعش</span>';
+  }
+  function cfNames(list, canDel){
+    if(!list.length) return '<p class="empty">لسه مفيش حد متسجل.</p>';
+    return '<div class="cf-names">'+list.map(function(r,i){
+      return '<div class="cf-name"><span>'+(i+1)+'</span><div><b>'+esc(r.name)+'</b><small>'+esc(r.church)+(r.stage?' · '+esc(r.stage):'')+(r.before==='أيوه'?' · حضر تدريب قبل كده':'')+'</small></div>'+
+        '<a class="btn sm ghost" href="tel:'+esc(r.phone)+'">📞</a>'+
+        (canDel?'<button type="button" class="btn sm ghost cf_del" data-row="'+r.row+'" data-phone="'+esc(r.phone)+'" data-name="'+esc(r.name)+'">مسح</button>':'')+'</div>';
+    }).join('')+'</div>';
+  }
+  function renderConf(){
+    var d=confData; if(!d) return;
+    var cfg=d.cfg, fee=cfg.fee||0;
+    $('#cf_title').textContent=cfg.name;
+    $('#cf_lead').textContent='📍 '+(cfg.place||'')+(cfg.deadline?' · آخر يوم للتسجيل '+cfDay(cfg.deadline):'')+(cfg.open?'':' · التسجيل اتقفل');
+    var shareEp=d.admin?'':(d.eparchy||''), link=cfLink(shareEp);
+    $('#cf_share').innerHTML='<div class="sb-t"><b>لينك التسجيل'+(shareEp?' لخدام '+esc(shareEp):'')+'</b><small>ابعته للخدام، وكل خادم يسجّل نفسه من غير دخول.</small></div>'+
+      '<input class="sb-l" readonly dir="ltr" value="'+esc(link)+'" onclick="this.select()">'+
+      '<div class="sb-b"><a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('التسجيل في '+cfg.name+'\n'+link)+'">إرسال على واتساب</a>'+
+      '<button type="button" class="btn sm ghost" id="cf_copy">نسخ اللينك</button></div>';
+    var by={}, paid={};
+    (d.regs||[]).forEach(function(r){ (by[r.eparchy]=by[r.eparchy]||[]).push(r); });
+    (d.pays||[]).forEach(function(p){ paid[p.eparchy]=(paid[p.eparchy]||0)+p.amount; });
+    if(!d.admin){
+      var ep=d.eparchy||'', mine=by[ep]||[], due=mine.length*fee, pd=paid[ep]||0, rest=Math.max(0,due-pd);
+      var wa=waNum(cfg.waNumber);
+      $('#cf_body').innerHTML='<div class="cf-sum"><div><b>'+fmtEn(mine.length)+'</b><small>خادم متسجل من '+esc(ep)+'</small></div><div><b>'+esc(cfDay(cfEpDay(cfg,ep)))+'</b><small>يوم إيبارشيتك</small></div>'+
+        '<div><b>'+cfMoney(due)+'</b><small>المطلوب ('+fmtEn(fee)+' × '+fmtEn(mine.length)+')</small></div><div><b>'+cfMoney(pd)+'</b><small>اللي وصل لماراثون</small></div></div>'+
+        '<div class="cf-howpay"><b>إزاي تدفع؟</b>'+
+        (cfg.payNumber?'<span>حوّل المبلغ كله مرة واحدة على '+esc(cfg.payMethod||'')+' رقم <b dir="ltr">'+esc(cfg.payNumber)+'</b></span>':'<span>رقم التحويل هيتحط هنا قريب.</span>')+
+        '<span>وابعت صورة الإيصال واتساب على <b dir="ltr">'+esc(cfg.waNumber||'')+'</b> ومعاها اسم الإيبارشية.</span>'+
+        (rest>0?'<span>الباقي عليكم: <b>'+cfMoney(rest)+'</b></span>':'')+
+        (wa?'<a class="btn sm wa" style="justify-self:start" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+encodeURIComponent('إيصال اشتراك '+cfg.name+'\nإيبارشية '+ep+'\nعدد الخدام: '+mine.length+'\nالمبلغ: '+due+' جنيه')+'">إرسال الإيصال على واتساب</a>':'')+'</div>'+
+        '<h3 style="margin:6px 0 0">الخدام المتسجلين</h3>'+cfNames(mine,true)+
+        '<details class="mat-manage"><summary>+ سجّل خادم من الإيبارشية</summary>'+cfForm(cfg,ep,'tab')+'</details>';
+      return;
+    }
+    var g=cfDays(cfg), tot=0, totDue=0, totPaid=0;
+    (cfg.eparchies||[]).forEach(function(e){ var n=(by[e.name]||[]).length; tot+=n; totDue+=n*fee; totPaid+=paid[e.name]||0; });
+    var rows=g.order.map(function(k){
+      return '<tr class="dayh"><td colspan="5">📅 '+esc(cfDay(k))+'</td></tr>'+g.o[k].map(function(n){
+        var c=(by[n]||[]).length, due=c*fee, pd=paid[n]||0, open=confOpenEp===n;
+        var h='<tr class="cf-ep" data-ep="'+esc(n)+'"><td><b>'+esc(n)+'</b></td><td>'+fmtEn(c)+'</td><td>'+fmtEn(due)+'</td><td>'+fmtEn(pd)+'</td><td>'+cfStat(due,pd,c)+'</td></tr>';
+        if(open){
+          var ps=(d.pays||[]).filter(function(p){ return p.eparchy===n; });
+          h+='<tr class="cf-det"><td colspan="5">'+cfNames(by[n]||[],true)+
+            (ps.length?'<p class="hint" style="margin:6px 0 0"><b>الفلوس اللي وصلت:</b><br>'+ps.map(function(p){ return esc(p.at)+' – '+cfMoney(p.amount)+(p.note?' ('+esc(p.note)+')':'')+' – '+esc(p.by); }).join('<br>')+'</p>':'')+
+            '<div class="cf-pay" data-ep="'+esc(n)+'"><b>تسجيل فلوس وصلت من '+esc(n)+'</b><div class="row"><input class="cfp_amount" type="number" inputmode="numeric" min="1" value="'+(Math.max(0,due-pd)||'')+'" placeholder="المبلغ" style="max-width:140px"><input class="cfp_note" placeholder="ملاحظة (اختياري)" style="flex:1;min-width:140px"></div>'+
+            '<button type="button" class="btn sm cfp_save">حفظ المبلغ</button></div></td></tr>';
+        }
+        return h;
+      }).join('');
+    }).join('');
+    $('#cf_body').innerHTML='<div class="cf-sum"><div><b>'+fmtEn(tot)+'</b><small>خادم متسجل</small></div><div><b>'+cfMoney(totDue)+'</b><small>المطلوب</small></div>'+
+      '<div><b>'+cfMoney(totPaid)+'</b><small>اللي وصل</small></div><div><b>'+cfMoney(Math.max(0,totDue-totPaid))+'</b><small>الباقي</small></div></div>'+
+      (cfg.payNumber?'':'<p class="hint warn">رقم التحويل لسه مش متحدد. اكتبه في شيت «إعدادات المؤتمر» وهيظهر للمنسقين.</p>')+
+      '<p class="hint" style="margin:8px 0 4px">دوس على أي إيبارشية تشوف أسماء خدامها وتسجّل الفلوس اللي وصلت منها.</p>'+
+      '<div style="overflow:auto"><table class="cf-t"><thead><tr><th>الإيبارشية</th><th>المسجلين</th><th>المطلوب</th><th>وصل</th><th>الحالة</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<details class="mat-manage" style="margin-top:12px"><summary>+ تسجيل خادم بنفسي</summary>'+cfForm(cfg,'','tab')+'</details>';
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(t.id==='cf_copy'){ var inp=$('#cf_share .sb-l'); var ok=function(){ t.textContent='اتنسخ ✓'; setTimeout(function(){ t.textContent='نسخ اللينك'; },1500); };
+      try{ navigator.clipboard.writeText(inp.value).then(ok,function(){ inp.select(); document.execCommand('copy'); ok(); }); }catch(_){ inp.select(); document.execCommand('copy'); ok(); } return; }
+    var tr=t.closest && t.closest('tr.cf-ep');
+    if(tr){ confOpenEp=confOpenEp===tr.dataset.ep?'':tr.dataset.ep; renderConf(); return; }
+    if(t.classList.contains('cf_del')){
+      if(!confirm('تمسح «'+t.dataset.name+'» من المسجلين في المؤتمر؟')) return;
+      send('deleteConfReg',{row:t.dataset.row,phone:t.dataset.phone},t,$('#cfMsg'),function(){ say($('#cfMsg'),'اتمسح ✓',true); loadConf(true); });
+      return;
+    }
+    if(t.classList.contains('cfp_save')){
+      var box=t.closest('.cf-pay'), ep=box.dataset.ep, amt=Number(box.querySelector('.cfp_amount').value), note=box.querySelector('.cfp_note').value.trim();
+      if(!(amt>0)) return say($('#cfMsg'),'اكتب المبلغ.',false);
+      if(!confirm('تسجّل إن وصل '+amt+' جنيه من إيبارشية '+ep+'؟')) return;
+      send('addConfPayment',{eparchy:ep,amount:amt,note:note},t,$('#cfMsg'),function(){ say($('#cfMsg'),'اتسجل ✓ '+amt+' جنيه من '+ep,true); loadConf(true); });
+    }
   });
 
   // ===== متابعة إيبارشيتي =====
