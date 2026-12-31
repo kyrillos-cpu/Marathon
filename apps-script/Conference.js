@@ -238,21 +238,32 @@ function submitConfCoord(token, x) {
   if (!confOpen_(cfg)) throw new Error('التسجيل في المؤتمر اتقفل.');
   const ep = clean_(x.eparchy, 80);
   if (!cfg.eparchies.some(e => e.name === ep)) throw new Error('اختار الإيبارشية من القايمة.');
-  const name = clean_(x.name, 80);
-  if (name.split(/\s+/).length < 2) throw new Error('اكتب الاسم ثلاثي.');
   if (!phoneOk_(x.phone)) throw new Error('رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.');
   const phone = normPhone_(x.phone);
+  // مسجل قبل كده كمنسق للمؤتمر: يدخل صفحته على طول
+  const had = confCoords_().filter(c => normPhone_(c.phone) === phone)[0];
+  if (had) {
+    if (had.eparchy !== ep) throw new Error('الرقم ده متسجل كمنسق لإيبارشية تانية. اختار إيبارشيتك الصح.');
+    return {ctoken: confCoordToken_(phone), status: had.status, eparchy: had.eparchy, known: true};
+  }
+  // منسق أو أدمن متسجل في الأبلكيشن الكبير بنفس الرقم ونفس الإيبارشية: يتأكد لوحده
+  const appUser = users_().filter(u => u.phone === phone && (u.role === 'admin' || u.eparchy === ep))[0];
+  const name = clean_(x.name, 80) || (appUser ? appUser.name : '');
+  if (name.split(/\s+/).length < 2 && !appUser) throw new Error('اكتب الاسم ثلاثي.');
+  if (!appUser && !clean_(x.church, 120)) throw new Error('اكتب الكنيسة.');
   const wa = clean_(x.whatsapp, 20);
   if (wa && !phoneOk_(wa)) throw new Error('رقم الواتساب لازم يكون ١١ رقم ويبدأ بـ 01.');
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    if (confCoords_().some(c => normPhone_(c.phone) === phone)) throw new Error('الرقم ده متسجل قبل كده كمنسق. افتح اللينك الخاص بيك، أو كلّم فريق ماراثون يبعتهولك تاني.');
+    if (confCoords_().some(c => normPhone_(c.phone) === phone)) throw new Error('الرقم ده متسجل قبل كده كمنسق. افتح اللينك الخاص بيك تاني.');
     confSheet_(CONF_CO).appendRow([Utilities.formatDate(new Date(), 'Africa/Cairo', 'dd/MM/yyyy HH:mm'), ep, name, "'0" + phone,
-      wa ? "'" + wa : '', clean_(x.email, 120), clean_(x.church, 120), clean_(x.role, 60), 'مستني تأكيد', '']);
+      wa ? "'" + wa : '', clean_(x.email, 120) || (appUser ? appUser.email : ''), clean_(x.church, 120), clean_(x.role, 60) || (appUser ? (appUser.role === 'admin' ? 'أدمن ماراثون' : 'منسق الإيبارشية') : ''),
+      appUser ? 'اتأكد' : 'مستني تأكيد', appUser ? 'متسجل قبل كده في الأبلكيشن' : '']);
   } finally {
     lock.releaseLock();
   }
+  if (appUser) return {ctoken: confCoordToken_(phone), status: 'اتأكد', eparchy: ep, known: true};
   try { notifyAdmins_('منسق جديد للمؤتمر – ' + ep, 'منسق سجّل في ' + cfg.name + ' ومستني تأكيدك',
     [['الإيبارشية', ep], ['الاسم', name], ['الموبايل', '0' + phone], ['الكنيسة', clean_(x.church, 120)], ['الصفة', clean_(x.role, 60)]]); } catch (e) {}
   return {ctoken: confCoordToken_(phone), status: 'مستني تأكيد', eparchy: ep};

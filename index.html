@@ -1220,7 +1220,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-31c';
+  var APP_V='2026-12-31d';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -2114,13 +2114,14 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     var g=cfDays(cfg);
     return '<form class="cf-form cf-coform" novalidate><h3>تسجيل منسق الإيبارشية</h3>'+
       '<p class="hint" style="margin:0">سجّل بياناتك مرة واحدة، وبعد ما فريق ماراثون يأكدك هتقدر تضيف خدام إيبارشيتك من نفس اللينك ده.</p>'+
+      '<p class="hint" style="margin:0;color:#166534"><b>متسجل عندنا قبل كده؟</b> اختار إيبارشيتك واكتب رقم موبايلك بس، ودوس «سجّلني» هتدخل على صفحتك على طول.</p>'+
       '<label><span class="req">الإيبارشية</span><select class="co_ep"><option value="">اختار إيبارشيتك</option>'+
       g.order.map(function(k){ return '<optgroup label="'+esc(cfDay(k))+'">'+g.o[k].map(function(n){ return '<option>'+esc(n)+'</option>'; }).join('')+'</optgroup>'; }).join('')+'</select></label>'+
-      '<label><span class="req">الاسم ثلاثي</span><input class="co_name" autocomplete="name"></label>'+
+      '<label>الاسم ثلاثي <small>(لو أول مرة تسجل)</small><input class="co_name" autocomplete="name"></label>'+
       '<label><span class="req">الموبايل</span><input class="co_phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></label>'+
       '<label>واتساب (لو غير رقم الموبايل)<input class="co_wa" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></label>'+
       '<label>الإيميل (اختياري)<input class="co_email" type="email" inputmode="email"></label>'+
-      '<label><span class="req">الكنيسة</span><input class="co_church"></label>'+
+      '<label>الكنيسة <small>(لو أول مرة تسجل)</small><input class="co_church"></label>'+
       '<label>الصفة<select class="co_role"><option value="">اختار</option><option>كاهن</option><option>أمين خدمة</option><option>منسق خدمة</option><option>خادم</option></select></label>'+
       '<button class="btn" type="submit">سجّلني كمنسق</button><div class="msg co_msg" role="status"></div></form>';
   }
@@ -2182,12 +2183,11 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     var g=function(c){ var x=f.querySelector(c); return x?(x.value||'').trim():''; }, msg=f.querySelector('.co_msg'), btn=f.querySelector('button[type=submit]');
     var p={eparchy:g('.co_ep'),name:g('.co_name').replace(/\s+/g,' '),phone:g('.co_phone'),whatsapp:g('.co_wa'),email:g('.co_email'),church:g('.co_church'),role:g('.co_role')};
     if(!p.eparchy) return say(msg,'اختار الإيبارشية.',false);
-    if(p.name.split(' ').length<2) return say(msg,'اكتب الاسم ثلاثي.',false);
     if(!phoneOk(p.phone)) return say(msg,'رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.',false);
     if(p.whatsapp && !phoneOk(p.whatsapp)) return say(msg,'رقم الواتساب لازم يكون ١١ رقم ويبدأ بـ 01.',false);
-    if(!p.church) return say(msg,'اكتب الكنيسة.',false);
     send('submitConfCoord',p,btn,msg,function(r){
       try{ localStorage.setItem('conf_ctoken',r.ctoken); }catch(_){}
+      if(r.status==='اتأكد' || r.known){ cfBox.innerHTML=cfHero(confCfg||CF_FB)+'<p class="hint" style="text-align:center">أهلاً بيك تاني، جاري فتح صفحتك...</p>'; cfLoadMe(); window.scrollTo({top:0,behavior:'smooth'}); return; }
       cfRenderMe({cfg:confCfg||CF_FB,me:{name:p.name,eparchy:p.eparchy,status:'مستني تأكيد'}});
       window.scrollTo({top:0,behavior:'smooth'});
     });
