@@ -1220,10 +1220,10 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-31e';
+  var APP_V='2026-12-31f';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-      var m=t.match(/var APP_V='([^']+)'/);
+      var m=t.match(/var APP_V='2026-12-31f']+)'/);
       if(m && m[1]!==APP_V){ var u=new URL(location.href); u.searchParams.set('v',m[1]); location.replace(u.toString()); }
     }).catch(function(){});
   }
@@ -2033,7 +2033,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
   });
 
   // ===== مؤتمر كرنفالات ماراثون جنوب الصعيد =====
-  var CF_FB={name:'مؤتمر كرنفالات ماراثون جنوب الصعيد',place:'بيت سان مارك – قنا',fee:200,deadline:'2027-01-15',payMethod:'',payNumber:'',waNumber:'01274550707',open:true,
+  var CF_FB={name:'مؤتمر كرنفالات ماراثون جنوب الصعيد',place:'بيت سان مارك – قنا',fee:200,deadline:'2027-01-15',payMethod:'إنستا باي',payNumber:'01271334335',waNumber:'01274550707',open:true,
     eparchies:[['طما','2027-01-29'],['طهطا','2027-01-29'],['سوهاج','2027-01-29'],['أخميم','2027-01-29'],['جرجا','2027-01-29'],['البلينا غرب وشرق','2027-01-29'],['نجع حمادى','2027-01-29'],
       ['دشنا','2027-01-30'],['قنا','2027-01-30'],['نقادة','2027-01-30'],['البحر الأحمر','2027-01-30'],['الأقصر','2027-01-30'],['اسنا','2027-01-30'],['اسوان','2027-01-30']].map(function(x){ return {name:x[0],day:x[1]}; })};
   var CF_D=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'], CF_M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
