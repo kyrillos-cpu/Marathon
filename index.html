@@ -471,6 +471,7 @@ body.pubview .tabs,body.pubview #loginForm,body.pubview #userbar,body.pubview ma
 .cf-t td{padding:8px;border-top:1px solid var(--line)}
 .cf-t tr.cf-ep{cursor:pointer}
 .cf-t tr.cf-ep:active{background:#f1e7da}
+.cf-paybtn{display:inline-block;margin-top:4px;white-space:nowrap;background:#16a34a;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
 .cf-t .dayh td{background:#fff4ec;font-weight:800;color:#b45309}
 .cf-st{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 8px;white-space:nowrap}
 .cf-st.ok{background:#dcfce7;color:#166534}.cf-st.part{background:#fef3c7;color:#92400e}.cf-st.no{background:#fee2e2;color:#991b1b}.cf-st.zero{background:#f1f5f9;color:#64748b}
@@ -1230,7 +1231,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2026-12-31h';
+  var APP_V='2026-12-31i';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -2281,7 +2282,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     var rows=g.order.map(function(k){
       return '<tr class="dayh"><td colspan="5">📅 '+esc(cfDay(k))+'</td></tr>'+g.o[k].map(function(n){
         var c=(by[n]||[]).length, due=c*fee, pd=paid[n]||0, open=confOpenEp===n;
-        var h='<tr class="cf-ep" data-ep="'+esc(n)+'"><td><b>'+esc(n)+'</b></td><td>'+fmtEn(c)+'</td><td>'+fmtEn(due)+'</td><td>'+fmtEn(pd)+'</td><td>'+cfStat(due,pd,c)+'</td></tr>';
+        var h='<tr class="cf-ep" data-ep="'+esc(n)+'"><td><b>'+esc(n)+'</b><br><span class="cf-paybtn">'+(open?'✕ اقفل':'💰 وصل فلوس')+'</span></td><td>'+fmtEn(c)+'</td><td>'+fmtEn(due)+'</td><td>'+fmtEn(pd)+'</td><td>'+cfStat(due,pd,c)+'</td></tr>';
         if(open){
           var ps=(d.pays||[]).filter(function(p){ return p.eparchy===n; });
           h+='<tr class="cf-det"><td colspan="5">'+cfNames(by[n]||[],true)+
@@ -2302,8 +2303,8 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     $('#cf_body').innerHTML=coHtml+'<div class="cf-sum"><div><b>'+fmtEn(tot)+'</b><small>خادم متسجل</small></div><div><b>'+cfMoney(totDue)+'</b><small>المطلوب</small></div>'+
       '<div><b>'+cfMoney(totPaid)+'</b><small>اللي وصل</small></div><div><b>'+cfMoney(Math.max(0,totDue-totPaid))+'</b><small>الباقي</small></div></div>'+
       (cfg.payNumber?'':'<p class="hint warn">رقم التحويل لسه مش متحدد. اكتبه في شيت «إعدادات المؤتمر» وهيظهر للمنسقين.</p>')+
-      '<p class="hint" style="margin:8px 0 4px">دوس على أي إيبارشية تشوف أسماء خدامها وتسجّل الفلوس اللي وصلت منها.</p>'+
-      '<div style="overflow:auto"><table class="cf-t"><thead><tr><th>الإيبارشية</th><th>المسجلين</th><th>المطلوب</th><th>وصل</th><th>الحالة</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      
+      '<p class="hint" style="margin:8px 0 6px">لما فلوس توصلك من إيبارشية، دوس <b>«💰 وصل فلوس»</b> قدامها واكتب المبلغ ودوس «حفظ المبلغ». المنسق هيشوفه على صفحته في «اللي وصل».</p><div style="overflow:auto"><table class="cf-t"><thead><tr><th>الإيبارشية</th><th>المسجلين</th><th>المطلوب</th><th>وصل</th><th>الحالة</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       '<details class="mat-manage" style="margin-top:12px"><summary>+ تسجيل خادم بنفسي</summary>'+cfForm(cfg,'','tab')+'</details>';
   }
   document.addEventListener('click',function(e){
