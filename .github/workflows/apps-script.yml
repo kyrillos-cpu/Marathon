@@ -1,0 +1,48 @@
+# رفع كود Apps Script من GitHub من غير لاب توب
+# - أي تعديل في فولدر apps-script/ على main بيترفع ويتعمل له نسخة جديدة على نفس اللينك
+# - ملف apps-script/PULL (أي محتوى) بيجيب الكود الحالي من جوجل ويحفظه في الريبو
+name: Apps Script
+on:
+  push:
+    branches: [main]
+    paths: ['apps-script/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: apps-script
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      SCRIPT_ID: 1mzf0g7D79ZBEaZoDAgAjOQV-4SRl-Ku8rRFG7bMYoGR1kWPH3okLEb9s
+      DEPLOYMENT_ID: AKfycbwtIEDdfOYGJSu8q2IdX7ghe0J133MVibCEb-05hLHZJtGO-K3wdJKeVa2YWCxsMSvMdQ
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: clasp
+        env: { CLASPRC: '${{ secrets.CLASPRC_JSON }}' }
+        run: |
+          if [ -z "$CLASPRC" ]; then echo "::error::السر CLASPRC_JSON مش متحط في الريبو"; exit 1; fi
+          npm i -g @google/clasp@2.4.2
+          printf '%s' "$CLASPRC" > ~/.clasprc.json
+          cd apps-script
+          printf '{"scriptId":"%s","rootDir":"."}' "$SCRIPT_ID" > .clasp.json
+      - name: pull (لو فيه ملف PULL)
+        if: hashFiles('apps-script/PULL') != ''
+        run: |
+          cd apps-script
+          clasp pull
+          rm -f PULL
+          cd ..
+          git config user.name "apps-script-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A apps-script
+          git commit -m "apps-script: الكود الحالي من جوجل" && git push || echo "مفيش تغيير"
+      - name: push + deploy
+        if: hashFiles('apps-script/PULL') == '' && hashFiles('apps-script/Code.gs') != ''
+        run: |
+          cd apps-script
+          clasp push -f
+          clasp deploy -i "$DEPLOYMENT_ID" -d "github $(date -u +%F' '%H:%M) ${GITHUB_SHA::7}"
+          echo "✓ اترفع على نفس اللينك"
