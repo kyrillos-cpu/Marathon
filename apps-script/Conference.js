@@ -27,7 +27,7 @@ const CONF_PAY_H = ['وقت التسجيل', 'الإيبارشية', 'المبل
 
 function confFns_() {
   return {getConfInfo: getConfInfo, submitConf: submitConf, getConference: getConference,
-    addConfPayment: addConfPayment, deleteConfReg: deleteConfReg, setConfAttend: setConfAttend,
+    addConfPayment: addConfPayment, deleteConfPayment: deleteConfPayment, deleteConfReg: deleteConfReg, setConfAttend: setConfAttend,
     submitConfCoord: submitConfCoord, getConfMe: getConfMe, setConfCoordStatus: setConfCoordStatus};
 }
 
@@ -172,6 +172,24 @@ function addConfPayment(token, x) {
   const amount = Number(String(x.amount || '').replace(/[^\d.\-]/g, ''));
   if (!amount) throw new Error('اكتب المبلغ.');
   confSheet_(CONF_PAY).appendRow([Utilities.formatDate(new Date(), 'Africa/Cairo', 'dd/MM/yyyy HH:mm'), ep, amount, clean_(x.note, 200), me.name]);
+  CacheService.getScriptCache().remove('conf_all');
+  return {ok: true};
+}
+
+/** مسح مبلغ اتسجل غلط أو مكرر: الأدمن بس */
+function deleteConfPayment(token, x) {
+  auth_(token, true);
+  const row = parseInt(x.row, 10);
+  if (!(row >= 2)) throw new Error('حصلت مشكلة، اعمل تحديث للصفحة.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = confSheet_(CONF_PAY);
+    if (row > sh.getLastRow()) throw new Error('المبلغ ده اتمسح قبل كده، اعمل تحديث.');
+    const r = sh.getRange(row, 1, 1, CONF_PAY_H.length).getValues()[0];
+    if (String(r[1]).trim() !== String(x.eparchy || '').trim() || Number(r[2]) !== Number(x.amount)) throw new Error('البيانات اتغيرت، اعمل تحديث للصفحة وجرب تاني.');
+    sh.deleteRow(row);
+  } finally { lock.releaseLock(); }
   CacheService.getScriptCache().remove('conf_all');
   return {ok: true};
 }
