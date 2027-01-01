@@ -1,3 +1,3 @@
-2026-12-31T14:18:08Z a193494 success
+2027-01-01T12:49:54Z 1094fbb success
 getConfInfo:
 {"ok":true,"data":{"name":"مؤتمر كرنفالات ماراثون جنوب الصعيد","place":"بيت سان مارك – قنا","fee":200,"deadline":"2027-01-15","payMethod":"إنستا باي","payNumber":"01271334335","waNumber":"01274550707","eparchies":[{"name":"طما","day":"2027-01-2
