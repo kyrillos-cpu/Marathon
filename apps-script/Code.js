@@ -691,7 +691,8 @@ function clean_(v, max) {
 }
 
 function phoneOk_(p) {
-  return /^(\+?20)?0?1[0125]\d{8}$/.test(String(p).replace(/[\s-]/g, ''));
+  const s = String(p == null ? '' : p).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  return /^(\+?20)?0?1[0125]\d{8}$/.test(s.replace(/[\s\-()]/g, ''));
 }
 
 function submitBooking(token, b) {

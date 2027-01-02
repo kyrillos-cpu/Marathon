@@ -1234,7 +1234,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2027-01-01a';
+  var APP_V='2027-01-02a';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -1269,7 +1269,8 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 (function(){
   var $ = function(s){ return document.querySelector(s); };
   var val = function(id){ return ($(id).value || '').trim(); };
-  var phoneOk = function(p){ return /^(\+?20)?0?1[0125]\d{8}$/.test(p.replace(/[\s-]/g,'')); };
+  var enDig = function(p){ return String(p==null?'':p).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);}); };
+  var phoneOk = function(p){ return /^(\+?20)?0?1[0125]\d{8}$/.test(enDig(p).replace(/[\s\-()]/g,'')); };
   function say(el,t,ok){ el.textContent=t; el.className='msg '+(ok?'ok':'err'); }
 
   // ===== الدخول =====
