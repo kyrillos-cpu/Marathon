@@ -1234,7 +1234,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
 <script>
 
   // نسخة جديدة؟ الموبايل يحمّلها لوحده (GitHub بيحتفظ بالصفحة القديمة شوية)
-  var APP_V='2027-01-02a';
+  var APP_V='2027-01-02b';
   function checkAppUpdate(){
     fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
       var m=t.match(/var APP_V='([^']+)'/);
@@ -2442,6 +2442,15 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwtIEDdfOYGJSu8q2IdX7ghe0
     '<div class="ny-t">كل سنة وانتم طيبين 🎉<br><small>عيد ميلاد مجيد · سنة جديدة سعيدة</small></div>';
   d.onclick=function(){d.remove();}; document.body.appendChild(d);
   setTimeout(function(){d.classList.add('out');},2600); setTimeout(function(){d.remove();},3300);
+})();
+</script>
+<script>
+/* أي رقم موبايل يتكتب بالعربي يتحول إنجليزي وهو بيكتب */
+(function(){
+  function en(v){ return v.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);}); }
+  document.addEventListener('input',function(e){ var t=e.target; if(!t||t.tagName!=='INPUT'||t.type!=='tel') return; var v=en(t.value); if(v!==t.value){ var c=t.selectionStart; t.value=v; try{t.setSelectionRange(c,c);}catch(_){} } },true);
+  function hint(root){ (root||document).querySelectorAll('input[type=tel]').forEach(function(i){ if(!i.dataset.enh){ i.dataset.enh=1; i.placeholder='01xxxxxxxxx (أرقام إنجليزي)'; i.setAttribute('dir','ltr'); i.style.textAlign='right'; } }); }
+  hint(); new MutationObserver(function(){ hint(); }).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
